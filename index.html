@@ -125,6 +125,12 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .lc-leg i.d{border-top-style:dashed}
 .lc-out{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
 .lc-out:empty{display:none}
+/* BACKUP GITHUB */
+.gh-banner{background:var(--card);border:1px solid var(--ac);border-radius:var(--r);padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.gh-banner .gh-t{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px}
+.gh-banner .gh-err{font-size:12px;color:var(--bear)}
+.gh-banner .row{display:flex;flex-wrap:wrap;gap:8px}
+.gh-banner .af-in{min-width:180px}
 
 /* GRID */
 .grid{display:grid;grid-template-columns:1fr 310px;gap:14px;align-items:start}
@@ -350,6 +356,7 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
   </div>
 </div>
 
+<div class="gh-banner" id="ghBanner" hidden></div>
 <div id="tabContent"></div>
 
 
@@ -357,6 +364,25 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
   <div class="modal">
     <div class="mhdr"><span class="mtitle">Configuración</span><button class="mclose" id="mClose">×</button></div>
     <div class="mbody">
+      <div class="msec">
+        <h3>Copia de seguridad en GitHub</h3>
+        <div class="ejinfo">
+          La app guarda cada día una copia de todos tus datos en un archivo .md de un repositorio <strong>privado</strong> tuyo. Si abres la app sin datos, la recupera de ahí.<br>
+          1. Crea un repositorio privado en GitHub (por ejemplo <code>swingcalc-datos</code>).<br>
+          2. Crea un token “fine-grained” con acceso solo a ese repositorio y permiso <strong>Contents: Read and write</strong>.<br>
+          3. Pega el token abajo y pulsa Guardar. Guárdalo también en un sitio seguro: lo necesitarás para restaurar.
+        </div>
+        <div class="ff"><label for="ghTok">Token de GitHub</label><input type="password" id="ghTok" placeholder="github_pat_…" autocomplete="off"></div>
+        <div class="ff"><label for="ghRepo">Repositorio (usuario/nombre)</label><input type="text" id="ghRepo" autocomplete="off"></div>
+        <div class="ff"><label for="ghPath">Archivo</label><input type="text" id="ghPath" autocomplete="off"></div>
+        <div class="nstat"><div class="ndot" id="ghDot"></div><span id="ghStat">Sin configurar</span></div>
+        <div class="sact">
+          <button class="bp" id="ghSaveCfg">Guardar</button>
+          <button class="bs" id="ghNow">Copia ahora</button>
+          <button class="bs" id="ghRest">Restaurar última copia</button>
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="bs" style="text-decoration:none;display:inline-flex;align-items:center">Crear token →</a>
+        </div>
+      </div>
       <div class="msec">
         <h3>Notificaciones del navegador</h3>
         <div class="nstat"><div class="ndot" id="ndot"></div><span id="ntxt">Verificando…</span></div>
@@ -401,6 +427,8 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 'use strict';
 
 /* ═══ STATE ═══ */
+const FRESH=(()=>{try{return!localStorage.getItem('sc4')}catch{return true}})();
+let ghBlock=FRESH; // no sobrescribir la copia de GitHub con una app vacía
 let S = load() || {tabs:[],active:null,cfg:{email:'',pk:'',svc:'',tpl:''},history:{trades:[],nextId:1},portfolio:{items:[],nextId:1}};
 if(!S.history)S.history={trades:[],nextId:1};
 if(!S.portfolio)S.portfolio={items:[],nextId:1};
@@ -425,7 +453,7 @@ function calc(tab){
   return{cost,units,avg:units>0?cost/units:null,v};
 }
 
-function save(){try{localStorage.setItem('sc4',JSON.stringify({tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings}))}catch{}}
+function save(){try{localStorage.setItem('sc4',JSON.stringify({tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio}))}catch{}}
 function load(){try{const s=localStorage.getItem('sc4');return s?JSON.parse(s):null}catch{return null}}
 
 /* ═══ TABS ═══ */
@@ -1368,6 +1396,109 @@ if(S.cfg.pk&&window.emailjs){try{emailjs.init(S.cfg.pk);ejOk=true}catch{}}
 // default BTC for first tab if empty
 const ft=S.tabs[0];
 if(!ft.asset){ft.asset={symbol:'BTC-USD',name:'Bitcoin USD',type:'CRYPTOCURRENCY',exchange:'CCC',cgId:'bitcoin'};save()}
+/* ═══ COPIA DE SEGURIDAD EN GITHUB ═══ */
+const GH_DEF={token:'',repo:'adrianpianetti7-bot/swingcalc-datos',path:'swingcalc-backup.md',last:0};
+function ghCfg(){try{return Object.assign({},GH_DEF,JSON.parse(localStorage.getItem('sc-gh')||'{}'))}catch{return Object.assign({},GH_DEF)}}
+function ghSave(c){try{localStorage.setItem('sc-gh',JSON.stringify(c))}catch{}}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function ub64(s){return decodeURIComponent(escape(atob(s.replace(/\s/g,''))))}
+function ghReq(c,method,body){
+  const url='https://api.github.com/repos/'+c.repo.trim()+'/contents/'+c.path.trim().split('/').map(encodeURIComponent).join('/');
+  return fetch(url,{method,cache:'no-store',headers:{Authorization:'Bearer '+c.token.trim(),Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
+}
+function backupMd(){
+  const F='\x60\x60\x60',L=[];
+  const data={tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio};
+  L.push('# SwingCalc Pro · copia de seguridad','','Generada: '+new Date().toLocaleString('es-ES'),'','## Posiciones','');
+  S.tabs.filter(t=>t.type==='asset').forEach(t=>{
+    const a=t.asset,{cost,units,avg}=calc(t);
+    L.push('### '+(a?a.symbol:'Sin activo')+(a&&a.name?' · '+a.name:'')+(t.broker!=='t212'?' ('+t.broker.toUpperCase()+')':''),'');
+    if(t.entries.length){
+      L.push('| # | Precio ($) | Capital ($) | Unidades |','|---|---|---|---|');
+      t.entries.forEach((e,i)=>{const p=parseFloat(e.price),c=parseFloat(e.capital);L.push('| '+(i+1)+' | '+(e.price||'—')+' | '+(e.capital||'—')+' | '+(p>0&&c>0?(c/p).toFixed(6):'—')+' |')});
+      L.push('','Invertido: '+fu(cost)+' · Unidades: '+(units?units.toFixed(6):'0')+' · Precio promedio: '+(avg?fu(avg):'—'),'');
+    }else L.push('Sin entradas.','');
+    if(t.alerts.length){L.push('Alertas:');t.alerts.forEach(al=>L.push('- '+alertMeta(al,t).desc+(al.fired?' (activada)':'')));L.push('')}
+    if(t.sell)L.push('Simulador de venta: '+t.sell,'');
+  });
+  const tr=S.history.trades||[];
+  L.push('## Historial de operaciones','');
+  if(tr.length){L.push('| Fecha | Activo | Tipo | Cant. | P. venta | Invertido | Recibido | P/L |','|---|---|---|---|---|---|---|---|');tr.forEach(x=>{const pl=(parseFloat(x.proceeds)||0)-(parseFloat(x.cost)||0);L.push('| '+[x.date,x.asset,x.type,x.qty,x.salePrice,x.cost,x.proceeds].map(v=>v||'').join(' | ')+' | '+pl.toFixed(2)+' |')})}
+  else L.push('Sin operaciones.');
+  L.push('','## Distribución del portfolio','');
+  const pi=(S.portfolio&&S.portfolio.items)||[],ptot=pi.reduce((s,x)=>s+x.cost,0);
+  if(pi.length)pi.forEach(x=>L.push('- '+x.name+': '+fu(x.cost)+' ('+(ptot?(x.cost/ptot*100).toFixed(1):0)+'%)'));else L.push('Sin activos.');
+  L.push('','## Ahorro','','TAE: '+S.savings.rate+'% · Saldo inicial: '+fe(S.savings.opening),'');
+  const sc=svCompute();
+  if(S.savings.rows.length){L.push('| Mes | Ahorro | Interés del mes | Interés acumulado | Saldo final |','|---|---|---|---|---|');S.savings.rows.forEach((r,i)=>L.push('| '+r.month+' | '+fe(sc[i].dep)+' | '+fe(sc[i].int)+' | '+fe(sc[i].cum)+' | '+fe(sc[i].bal)+' |'))}
+  L.push('','## Datos para restaurar','','No edites este bloque: la app lo usa para recuperar todo.','',F+'json',JSON.stringify({v:1,ts:Date.now(),data},null,1),F,'');
+  return L.join('\n');
+}
+function parseBackup(md){
+  const m=[...md.matchAll(/\x60\x60\x60json\n([\s\S]*?)\n\x60\x60\x60/g)];
+  if(!m.length)return null;
+  const o=JSON.parse(m[m.length-1][1]);
+  return o&&o.data?o:null;
+}
+function applyData(d){
+  S={tabs:d.tabs||[],active:d.active||null,cfg:d.cfg||{email:'',pk:'',svc:'',tpl:''},history:d.history||{trades:[],nextId:1},portfolio:d.portfolio||{items:[],nextId:1},savings:d.savings||S.savings};
+  if(!S.tabs.length)S.tabs.push(mkTab('t212'));
+  if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&S.active!==HIST_ID&&S.active!==SAV_ID))S.active=S.tabs[0].id;
+  save();renderAll();startPoll();
+}
+function updGhStatus(err){
+  const c=ghCfg(),dot=$('ghDot'),st=$('ghStat');if(!st)return;
+  if(err){dot.className='ndot no';st.textContent=err;return}
+  if(!c.token){dot.className='ndot';st.textContent='Sin configurar';return}
+  dot.className='ndot ok';
+  st.textContent=c.last?'Última copia: '+new Date(c.last).toLocaleString('es-ES'):'Configurado, todavía sin copias';
+}
+async function ghBackup(manual){
+  const c=ghCfg();
+  if(!c.token||!c.repo){if(manual)toast({icon:'⚠️',cls:'rt',title:'Falta configurar',msg:'Pega tu token y el repositorio en Configuración.'});return false}
+  try{
+    let sha;
+    const g=await ghReq(c,'GET');
+    if(g.ok)sha=(await g.json()).sha;
+    else if(g.status!==404)throw new Error(g.status===401?'Token no válido o caducado':'GitHub respondió '+g.status);
+    const p=await ghReq(c,'PUT',{message:'Copia SwingCalc '+new Date().toISOString().slice(0,10),content:b64(backupMd()),sha});
+    if(!p.ok){const j=await p.json().catch(()=>({}));throw new Error(p.status===404?'No encuentro el repositorio o el token no tiene acceso':(j.message||'GitHub respondió '+p.status))}
+    const c2=ghCfg();c2.last=Date.now();ghSave(c2);updGhStatus();
+    if(manual)toast({icon:'☁️',cls:'bt',title:'Copia guardada',msg:'Tus datos están en '+c.repo+'/'+c.path});
+    return true;
+  }catch(e){updGhStatus('Error: '+e.message);if(manual)toast({icon:'❌',cls:'rt',title:'No se pudo guardar la copia',msg:e.message});return false}
+}
+async function ghRestore(silent){
+  const c=ghCfg();
+  if(!c.token||!c.repo){if(!silent)toast({icon:'⚠️',cls:'rt',title:'Falta configurar',msg:'Pega tu token y el repositorio.'});return false}
+  try{
+    const g=await ghReq(c,'GET');
+    if(g.status===404){ghBlock=false;hideGhBanner();if(!silent)toast({icon:'ℹ️',cls:'bt',title:'Sin copia',msg:'Todavía no hay ninguna copia en ese repositorio.'});return false}
+    if(!g.ok)throw new Error(g.status===401?'Token no válido o caducado':'GitHub respondió '+g.status);
+    const j=await g.json(),o=parseBackup(ub64(j.content||''));
+    if(!o)throw new Error('El archivo no tiene el bloque de datos para restaurar');
+    applyData(o.data);ghBlock=false;hideGhBanner();
+    toast({icon:'✅',cls:'bt',title:'Datos recuperados',msg:'Copia del '+new Date(o.ts).toLocaleString('es-ES')});
+    return true;
+  }catch(e){if(silent)showGhBanner(e.message);else toast({icon:'❌',cls:'rt',title:'No se pudo restaurar',msg:e.message});return false}
+}
+function ghAuto(){const c=ghCfg();if(!c.token||ghBlock)return;if(Date.now()-(c.last||0)>=864e5)ghBackup(false)}
+function showGhBanner(err){
+  const b=$('ghBanner'),c=ghCfg();
+  b.innerHTML='<div class="gh-t">¿Ya usabas SwingCalc en este navegador? Recupera tu última copia de GitHub.</div>'+(err?'<div class="gh-err"></div>':'')+'<div class="row"><input class="af-in" id="gbTok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off"><input class="af-in" id="gbRepo" type="text" placeholder="usuario/repositorio" autocomplete="off"></div><div class="row"><button class="bp" id="gbGo">Restaurar copia</button><button class="bs" id="gbNew">Empezar de cero</button></div>';
+  if(err)b.querySelector('.gh-err').textContent=err;
+  $('gbTok').value=c.token||'';$('gbRepo').value=c.repo||'';
+  b.hidden=false;
+  $('gbGo').addEventListener('click',()=>{const c2=ghCfg();c2.token=$('gbTok').value.trim();c2.repo=$('gbRepo').value.trim();ghSave(c2);ghRestore(false)});
+  $('gbNew').addEventListener('click',()=>{ghBlock=false;hideGhBanner()});
+}
+function hideGhBanner(){const b=$('ghBanner');if(b){b.hidden=true;b.innerHTML=''}}
+function ghFromForm(){const c=ghCfg();c.token=$('ghTok').value.trim();c.repo=$('ghRepo').value.trim()||GH_DEF.repo;c.path=$('ghPath').value.trim()||GH_DEF.path;ghSave(c);return c}
+$('ghSaveCfg').addEventListener('click',()=>{ghFromForm();updGhStatus();toast({icon:'✅',cls:'bt',title:'Copia configurada',msg:'Se guardará una copia cada día mientras la app esté abierta.'});ghAuto()});
+$('ghNow').addEventListener('click',()=>{ghFromForm();ghBlock=false;ghBackup(true)});
+$('ghRest').addEventListener('click',()=>{ghFromForm();ghRestore(false)});
+$('settBtn').addEventListener('click',()=>{const c=ghCfg();$('ghTok').value=c.token;$('ghRepo').value=c.repo;$('ghPath').value=c.path;updGhStatus()});
+
 /* ═══ THEME (oscuro por defecto) ═══ */
 const SUN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
 const MOON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
@@ -1388,6 +1519,10 @@ $('themeBtn').addEventListener('click',()=>{
 
 renderAll();
 startPoll();
+// Arranque desde cero: intentar recuperar la última copia de GitHub
+if(FRESH){if(ghCfg().token)ghRestore(true);else showGhBanner()}
+ghAuto();
+setInterval(ghAuto,36e5);
 
 })();
 </script>
