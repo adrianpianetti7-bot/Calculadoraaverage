@@ -49,7 +49,7 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .tab-item.ext-tab.active{border-color:var(--ext);background:color-mix(in srgb,var(--ext) 14%,var(--sf))}
 .tab-item.hist-tab{border-color:var(--hist);background:var(--hist-d)}
 .tab-item.hist-tab.active{border-color:var(--hist);background:color-mix(in srgb,var(--hist) 14%,var(--sf))}
-.tab-item:hover:not(.active):not(.ext-tab):not(.hist-tab){border-color:var(--dim)}
+.tab-item:hover:not(.active):not(.ext-tab):not(.hist-tab):not(.sav-tab){border-color:var(--dim)}
 .tab-sym{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px}
 .tab-price{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tab-broker{font-size:9px;font-weight:700;padding:1px 4px;border-radius:3px;background:var(--ext-d);color:var(--ext)}
@@ -225,6 +225,39 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .ht-val{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
 .hist-empty{text-align:center;padding:40px 20px;color:var(--muted)}
 .hist-empty p{font-size:13px;margin-top:8px}
+/* AHORRO */
+.tab-item.sav-tab{border-color:var(--ac);background:var(--ac-d)}
+.tab-item.sav-tab.active{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--sf))}
+.sv-wrap{display:flex;flex-direction:column;gap:16px}
+.sv-ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.sv-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sv-f label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.sv-in{background:var(--sf);border:1px solid var(--bd);border-radius:7px;color:var(--fg);padding:7px 9px;font:inherit;font-variant-numeric:tabular-nums;width:110px;min-width:0}
+.sv-in:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.sv-hint{font-size:12px;color:var(--muted);line-height:1.5;max-width:60ch}
+.sv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sv-k{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;min-width:0}
+.sv-k span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.sv-k b{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.sv-k b.int{color:var(--hist)}
+.sv-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.sv-ch{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;min-width:0}
+.sv-ch h4{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--dim);margin-bottom:6px}
+.sv-svg{width:100%;height:auto;display:block}
+.sv-svg text{fill:var(--muted);font-size:10px;font-family:'Inter',sans-serif}
+.sv-svg text.sv-val{fill:var(--fg);font-weight:600}
+.sv-grid{stroke:var(--bd);stroke-width:1}
+.sv-bar{fill:var(--ac)}
+.sv-line{stroke:var(--hist);fill:none;stroke-width:2;stroke-linejoin:round}
+.sv-area{fill:var(--hist);opacity:.14}
+.sv-dot{fill:var(--hist)}
+.sv-table{width:100%;border-collapse:collapse;min-width:780px;font-variant-numeric:tabular-nums}
+.sv-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:0 8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+.sv-table td{padding:7px 8px;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:middle}
+.sv-table td.sv-n{text-align:right;white-space:nowrap}
+.sv-table th.sv-n{text-align:right}
+.sv-table td.sv-int{color:var(--hist);font-weight:600}
+.sv-table tfoot td{font-weight:700;border-bottom:none;border-top:1px solid var(--bd)}
 .copy-csv{background:none;border:1px solid var(--bd);color:var(--dim);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .12s}
 .copy-csv:hover{border-color:var(--ac);color:var(--ac)}
 
@@ -343,6 +376,9 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 let S = load() || {tabs:[],active:null,cfg:{email:'',pk:'',svc:'',tpl:''},history:{trades:[],nextId:1},portfolio:{items:[],nextId:1}};
 if(!S.history)S.history={trades:[],nextId:1};
 if(!S.portfolio)S.portfolio={items:[],nextId:1};
+const SAV_START='2026-11';
+if(!S.savings||S.savings.example)S.savings={rate:S.savings?S.savings.rate:3,opening:0,example:true,nextId:2,rows:[
+  {id:1,month:SAV_START,dep:150,rate:null}]};
 let PC = {}; // {symbol: {price,chg,name,type,ts}}
 let pt = null, sti = {}, ejOk = false;
 
@@ -361,11 +397,12 @@ function calc(tab){
   return{cost,units,avg:units>0?cost/units:null,v};
 }
 
-function save(){try{localStorage.setItem('sc4',JSON.stringify({tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history}))}catch{}}
+function save(){try{localStorage.setItem('sc4',JSON.stringify({tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings}))}catch{}}
 function load(){try{const s=localStorage.getItem('sc4');return s?JSON.parse(s):null}catch{return null}}
 
 /* ═══ TABS ═══ */
 const HIST_ID = 'history';
+const SAV_ID = 'ahorro';
 function mkTab(broker='t212'){return{id:uid(),type:'asset',broker,asset:null,entries:[],eid:1,sell:'',alerts:[],aid:1,atype:'price-above',aeml:false}}
 
 function addTab(broker='t212'){const t=mkTab(broker);S.tabs.push(t);S.active=t.id;save();renderAll()}
@@ -405,6 +442,12 @@ function renderBar(){
   hd.innerHTML='<span class="tab-sym">📋</span><span style="font-size:11px">Historial</span>';
   hd.addEventListener('click',()=>switchTab(HIST_ID));
   bar.appendChild(hd);
+  // ahorro tab (fixed, next to Historial)
+  const sd=document.createElement('div');
+  sd.className='tab-item sav-tab'+(S.active===SAV_ID?' active':'');
+  sd.innerHTML='<span class="tab-sym">💰</span><span style="font-size:11px">Ahorro</span>';
+  sd.addEventListener('click',()=>switchTab(SAV_ID));
+  bar.appendChild(sd);
 }
 
 /* ═══ ASSET TAB CONTENT ═══ */
@@ -699,6 +742,124 @@ function buildPieChart(){
       </div>
     </div>
   </div>`;
+}
+
+/* ═══ AHORRO ═══ */
+function fe(n){return(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'})}
+function svAx(v){return v>=1000?(v/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+'k €':(v<10?v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v).toLocaleString('es-ES'))+' €'}
+function svLabel(ym){if(!ym)return'—';const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'short',year:'2-digit'}).replace('.','')}
+function svNext(ym){if(!ym)return SAV_START;let[y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')}
+function svCompute(){
+  const s=S.savings;let bal=parseFloat(s.opening)||0,cum=0;
+  return s.rows.map(r=>{
+    const dep=parseFloat(r.dep)||0;
+    const raw=(r.rate===''||r.rate==null)?s.rate:r.rate;
+    const rate=(parseFloat(raw)||0)/100;
+    const rm=Math.pow(1+rate,1/12)-1;
+    const open=bal,int=(open+dep)*rm;
+    bal=open+dep+int;cum+=int;
+    return{open,dep,int,cum,bal};
+  });
+}
+function svChart(kind,vals,labels,fmt,aria){
+  const W=560,H=220,L=56,R=14,T=16,B=30,pw=W-L-R,ph=H-T-B,n=vals.length;
+  if(!n)return'<div class="hist-empty"><p>Añade un mes para ver el gráfico.</p></div>';
+  const mx=Math.max(...vals,0.01),mag=Math.pow(10,Math.floor(Math.log10(mx))),nm=mx/mag;
+  const top=(nm<=1?1:nm<=2?2:nm<=5?5:10)*mag;
+  const y=v=>T+ph-(v/top)*ph,slot=pw/n,cx=i=>L+slot*(i+.5);
+  let g='';
+  for(let i=0;i<=4;i++){const v=top*i/4,yy=y(v);g+=`<line class="sv-grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text x="${L-6}" y="${yy+3}" text-anchor="end">${svAx(v)}</text>`}
+  const every=Math.ceil(n/10);
+  labels.forEach((l,i)=>{if(i%every===0)g+=`<text x="${cx(i)}" y="${H-10}" text-anchor="middle">${l}</text>`});
+  if(kind==='bar'){
+    const bw=Math.min(40,slot*.68);
+    vals.forEach((v,i)=>{const h=Math.max(0,ph-(y(v)-T));g+=`<rect class="sv-bar" x="${cx(i)-bw/2}" y="${y(v)}" width="${bw}" height="${h}" rx="2"/>`;
+      if(n<=8&&v>0)g+=`<text class="sv-val" x="${cx(i)}" y="${y(v)-4}" text-anchor="middle">${fmt(v)}</text>`});
+  }else{
+    const pts=vals.map((v,i)=>[cx(i),y(v)]);
+    const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    g+=`<path class="sv-area" d="${d} L${pts[n-1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)} Z"/><path class="sv-line" d="${d}"/>`;
+    pts.forEach((p,i)=>{g+=`<circle class="sv-dot" cx="${p[0]}" cy="${p[1]}" r="${i===n-1?4:2.5}"/>`});
+    const lx=Math.min(pts[n-1][0],W-R-30);
+    g+=`<text class="sv-val" x="${lx}" y="${Math.max(10,pts[n-1][1]-9)}" text-anchor="middle">${fmt(vals[n-1])}</text>`;
+  }
+  return`<svg class="sv-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${g}</svg>`;
+}
+function svFill(){
+  const s=S.savings,c=svCompute(),con=$('tabContent');
+  const last=c[c.length-1]||{bal:parseFloat(s.opening)||0,cum:0};
+  const dep=c.reduce((a,r)=>a+r.dep,0)+(parseFloat(s.opening)||0);
+  s.rows.forEach((r,i)=>{
+    const tr=con.querySelector(`tr[data-id="${r.id}"]`);if(!tr)return;
+    const set=(k,v)=>{const el=tr.querySelector(`[data-c="${k}"]`);if(el)el.textContent=fe(v)};
+    set('open',c[i].open);set('int',c[i].int);set('cum',c[i].cum);set('bal',c[i].bal);
+  });
+  $('svKDep').textContent=fe(dep);$('svKInt').textContent=fe(last.cum);$('svKBal').textContent=fe(last.bal);
+  $('svKPct').textContent=dep>0?(last.cum/dep*100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %':'—';
+  $('svFD').textContent=fe(c.reduce((a,r)=>a+r.dep,0));$('svFI').textContent=fe(last.cum);$('svFB').textContent=fe(last.bal);
+  const labs=s.rows.map(r=>svLabel(r.month));
+  $('svCh1').innerHTML=svChart('bar',c.map(r=>r.dep),labs,v=>Math.round(v)+' €','Ahorro aportado cada mes');
+  $('svCh2').innerHTML=svChart('line',c.map(r=>r.cum),labs,fe,'Interés acumulado mes a mes');
+}
+function renderSavings(){
+  const s=S.savings;
+  const rows=s.rows.map(r=>`<tr data-id="${r.id}">
+    <td><input class="sv-in" type="month" min="${SAV_START}" data-f="month" value="${r.month||''}" style="width:150px" aria-label="Mes"></td>
+    <td><input class="sv-in" type="number" step="0.01" min="0" data-f="dep" value="${r.dep}" aria-label="Ahorro del mes"></td>
+    <td><input class="sv-in" type="number" step="0.01" min="0" data-f="rate" value="${r.rate==null?'':r.rate}" placeholder="${s.rate}" style="width:90px" aria-label="TAE de este mes"></td>
+    <td class="sv-n" data-c="open"></td><td class="sv-n sv-int" data-c="int"></td><td class="sv-n sv-int" data-c="cum"></td><td class="sv-n" data-c="bal"></td>
+    <td><button class="hist-del" data-del="${r.id}" aria-label="Quitar mes">×</button></td></tr>`).join('');
+  $('tabContent').innerHTML=`<div class="sv-wrap">
+    <div class="panel">
+      <div class="ph"><span class="ph-t">💰 Ahorro e interés compuesto</span></div>
+      <div class="pb">
+        <div class="sv-ctrl">
+          <div class="sv-f"><label for="svRate">Interés cuenta remunerada (TAE %)</label><input class="sv-in" id="svRate" type="number" step="0.01" min="0" value="${s.rate}"></div>
+          <div class="sv-f"><label for="svOpen">Saldo inicial (€)</label><input class="sv-in" id="svOpen" type="number" step="0.01" min="0" value="${s.opening}"></div>
+        </div>
+        <p class="sv-hint" style="margin-top:10px">El conteo empieza en noviembre de 2026. ${s.example?'El importe de noviembre es un ejemplo: cámbialo por lo que ahorraste de verdad. ':''}El interés se calcula cada mes sobre el saldo más el ahorro de ese mes, con la TAE convertida a tasa mensual. Es interés bruto, antes de impuestos. Si la TAE cambia en un mes, escríbela en la columna "TAE mes".</p>
+      </div>
+    </div>
+    <div class="sv-kpis">
+      <div class="sv-k"><span>Total ahorrado</span><b id="svKDep"></b></div>
+      <div class="sv-k"><span>Interés acumulado</span><b class="int" id="svKInt"></b></div>
+      <div class="sv-k"><span>Saldo actual</span><b id="svKBal"></b></div>
+      <div class="sv-k"><span>Interés sobre lo ahorrado</span><b id="svKPct"></b></div>
+    </div>
+    <div class="sv-charts">
+      <div class="sv-ch"><h4>Ahorro de cada mes</h4><div id="svCh1"></div></div>
+      <div class="sv-ch"><h4>Interés acumulado mes a mes</h4><div id="svCh2"></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="ph-t">Detalle mensual</span><button class="bp" id="svAdd">+ Añadir mes</button></div>
+      <div class="pb"><div class="hist-table-wrap"><table class="sv-table">
+        <thead><tr><th>Mes</th><th>Ahorro (€)</th><th>TAE mes (%)</th><th class="sv-n">Saldo inicial</th><th class="sv-n">Interés del mes</th><th class="sv-n">Interés acumulado</th><th class="sv-n">Saldo final</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td>Total</td><td class="sv-n" id="svFD" style="text-align:left"></td><td></td><td></td><td></td><td class="sv-n sv-int" id="svFI"></td><td class="sv-n" id="svFB"></td><td></td></tr></tfoot>
+      </table></div></div>
+    </div>
+  </div>`;
+  const upd=()=>{save();svFill()};
+  $('svRate').addEventListener('input',e=>{s.rate=parseFloat(e.target.value)||0;s.example=false;upd();
+    document.querySelectorAll('.sv-table [data-f="rate"]').forEach(i=>i.placeholder=s.rate)});
+  $('svOpen').addEventListener('input',e=>{s.opening=parseFloat(e.target.value)||0;s.example=false;upd()});
+  document.querySelectorAll('.sv-table input[data-f]').forEach(inp=>inp.addEventListener('input',()=>{
+    const id=+inp.closest('tr').dataset.id,r=s.rows.find(x=>x.id===id);if(!r)return;
+    const f=inp.dataset.f;
+    if(f==='month')r.month=inp.value;
+    else if(f==='rate')r.rate=inp.value===''?null:parseFloat(inp.value);
+    else r.dep=inp.value===''?0:parseFloat(inp.value);
+    s.example=false;upd();
+  }));
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    s.rows=s.rows.filter(r=>r.id!=b.dataset.del);s.example=false;save();renderSavings();
+  }));
+  $('svAdd').addEventListener('click',()=>{
+    const l=s.rows[s.rows.length-1];
+    s.rows.push({id:s.nextId++,month:svNext(l&&l.month),dep:l?l.dep:0,rate:null});
+    s.example=false;save();renderSavings();
+  });
+  svFill();
 }
 
 function renderHistory(){
@@ -1024,7 +1185,8 @@ $('addExt').addEventListener('click',()=>{const b=prompt('Nombre del broker exte
 function renderAll(){
   renderBar();
   const tab=at();
-  if(tab.id===HIST_ID||tab.type==='history')renderHistory();
+  if(S.active===SAV_ID)renderSavings();
+  else if(tab.id===HIST_ID||tab.type==='history')renderHistory();
   else renderAsset(tab);
   updNotif();
 }
@@ -1032,7 +1194,7 @@ function renderAll(){
 /* ═══ INIT ═══ */
 // ensure history "tab" in active list (virtual, not stored in tabs array)
 if(!S.tabs.length)S.tabs.push(mkTab('t212'));
-if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&S.active!==HIST_ID))S.active=S.tabs[0].id;
+if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&S.active!==HIST_ID&&S.active!==SAV_ID))S.active=S.tabs[0].id;
 if(S.cfg.pk&&window.emailjs){try{emailjs.init(S.cfg.pk);ejOk=true}catch{}}
 // default BTC for first tab if empty
 const ft=S.tabs[0];
