@@ -110,6 +110,21 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .tv-host iframe{display:block;width:100%!important}
 .tv-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);z-index:0}
 .tv-fb a{color:var(--ac)}
+/* GRÁFICO PROPIO CON NIVELES */
+.lc-ph{flex-wrap:wrap;gap:8px}
+.lc-rng{display:flex;gap:4px;flex-wrap:wrap}
+.lc-rng button{background:var(--card);border:1px solid var(--bd);color:var(--dim);border-radius:5px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .12s}
+.lc-rng button:hover{border-color:var(--ac);color:var(--ac)}
+.lc-rng button.on{border-color:var(--ac);color:var(--ac);background:var(--ac-d)}
+.lc-host{position:relative;height:320px}
+.lc-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:13px;color:var(--muted)}
+.lc-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:10px}
+.lc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--dim)}
+.lc-leg span{display:inline-flex;align-items:center;gap:6px}
+.lc-leg i{display:inline-block;width:14px;height:0;border-top:2px solid}
+.lc-leg i.d{border-top-style:dashed}
+.lc-out{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.lc-out:empty{display:none}
 
 /* GRID */
 .grid{display:grid;grid-template-columns:1fr 310px;gap:14px;align-items:start}
@@ -380,6 +395,7 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (function(){
 'use strict';
@@ -538,6 +554,7 @@ function renderAsset(tab){
           <div class="pb" style="padding-bottom:0">${eHtml}${avgBar}<button class="add-row-btn" id="addRow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Agregar entrada</button></div>
           <div style="height:14px"></div>
         </div>
+        ${lcPanel(tab)}
         <div class="panel">
           <div class="ph"><span class="ph-t">Alertas de precio</span><span class="ph-m">${tab.alerts.filter(a=>!a.fired).length} activas</span></div>
           <div class="pb">
@@ -586,6 +603,113 @@ function renderAsset(tab){
 
   wireAsset(tab);
   mountChart(tab);
+  wireLC(tab);
+  mountLC(tab);
+}
+
+/* ═══ GRÁFICO PROPIO: ENTRADAS, PROMEDIO Y ALERTAS ═══ */
+const LC={chart:null,series:null,lines:[],levels:[],tab:null,data:null,fit:false};
+const HC={};
+const LC_R={'1D':{cg:1,yr:'1d',yi:'5m'},'1M':{cg:30,yr:'1mo',yi:'60m'},'3M':{cg:90,yr:'3mo',yi:'1d'},'1A':{cg:365,yr:'1y',yi:'1d'},'5A':{cg:365,yr:'5y',yi:'1wk'},'Todo':{cg:365,yr:'max',yi:'1mo'}};
+function lcPanel(tab){
+  if(!tab.asset)return'';
+  const rk=tab.hr||'3M';
+  const btns=Object.keys(LC_R).map(k=>`<button class="${k===rk?'on':''}" data-hr="${k}">${k}</button>`).join('');
+  return`<div class="panel">
+    <div class="ph lc-ph"><span class="ph-t">Mis niveles en el gráfico</span><div class="lc-rng">${btns}</div></div>
+    <div class="pb">
+      <div class="lc-host" id="lcHost"><p class="lc-msg" id="lcMsg">Cargando historial de precios…</p></div>
+      <div class="lc-foot">
+        <div class="lc-leg"><span><i style="border-color:var(--ext)"></i>Entradas</span><span><i style="border-color:var(--ac);border-top-width:3px"></i>Promedio</span><span><i class="d" style="border-color:var(--bull)"></i>Alerta de subida</span><span><i class="d" style="border-color:var(--bear)"></i>Alerta de bajada / rebuy</span></div>
+        <label class="echk"><input type="checkbox" id="lcFit" ${tab.lcFit?'checked':''}>Ajustar escala a mis niveles</label>
+      </div>
+      <p class="lc-out" id="lcOut"></p>
+    </div>
+  </div>`;
+}
+function lcVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+async function lcCgId(a){
+  if(a.cgId)return a.cgId;
+  try{const q=a.symbol.replace(/-(USD|USDT|EUR)$/i,'');const r=await fetch(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(q)}`);if(!r.ok)return null;const d=await r.json();return d.coins?.[0]?.id||null}catch{return null}
+}
+async function fetchHist(a,rk){
+  const key=a.symbol+'|'+rk,c=HC[key];
+  if(c&&Date.now()-c.ts<300000)return c.data;
+  const R=LC_R[rk];let data=null;
+  if(a.cgId||a.type==='CRYPTOCURRENCY'){
+    const id=await lcCgId(a);
+    if(id){try{const r=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=${R.cg}`);if(r.ok){const d=await r.json();data=(d.prices||[]).map(p=>({time:Math.floor(p[0]/1000),value:p[1]}))}}catch{}}
+  }
+  if(!data||!data.length){
+    const base=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=${R.yr}&interval=${R.yi}`;
+    for(const url of[base.replace('query1','query2'),base,`https://api.allorigins.win/raw?url=${encodeURIComponent(base)}`,`https://corsproxy.io/?url=${encodeURIComponent(base)}`]){
+      try{const r=await fetch(url);if(!r.ok)continue;const d=await r.json();const res=d.chart?.result?.[0];const ts=res?.timestamp,cl=res?.indicators?.quote?.[0]?.close;if(!ts||!cl)continue;data=ts.map((t,i)=>({time:t,value:cl[i]})).filter(p=>p.value!=null);if(data.length)break}catch{}
+    }
+  }
+  if(data&&data.length){
+    data.sort((x,y)=>x.time-y.time);
+    const out=[];for(const p of data){if(out.length&&out[out.length-1].time>=p.time)continue;out.push(p)}
+    data=out;HC[key]={data,ts:Date.now()};
+  }
+  return data;
+}
+function lcLevels(tab){
+  const{avg}=calc(tab),L=[];
+  tab.entries.forEach((e,i)=>{const p=parseFloat(e.price);if(p>0)L.push({price:p,color:lcVar('--ext'),title:'E'+(i+1),style:0,width:1})});
+  if(avg)L.push({price:avg,color:lcVar('--ac'),title:'Promedio',style:0,width:2});
+  tab.alerts.filter(a=>!a.fired).forEach(a=>{
+    let p=null,t='';
+    if(a.type==='price-above'){p=a.value;t='Alerta objetivo'}
+    else if(a.type==='price-below'){p=a.value;t='Alerta entrada'}
+    else if(a.type==='pct-profit'&&avg){p=avg*(1+a.value/100);t='Alerta +'+a.value+'%'}
+    else if(a.type==='pct-drop'&&avg){p=avg*(1-a.value/100);t='Rebuy -'+a.value+'%'}
+    const up=a.type==='price-above'||a.type==='pct-profit';
+    if(p>0)L.push({price:p,color:lcVar(up?'--bull':'--bear'),title:t,style:2,width:1});
+  });
+  return L;
+}
+function updLines(tab){
+  if(!LC.series||LC.tab!==tab.id)return;
+  LC.lines.forEach(l=>{try{LC.series.removePriceLine(l)}catch{}});
+  LC.levels=lcLevels(tab);
+  LC.lines=LC.levels.map(l=>LC.series.createPriceLine({price:l.price,color:l.color,lineWidth:l.width,lineStyle:l.style,axisLabelVisible:true,title:l.title}));
+  LC.chart.priceScale('right').applyOptions({autoScale:true});
+  const out=$('lcOut'),d=LC.data||[];
+  if(out&&d.length){
+    let lo=Infinity,hi=-Infinity;for(const p of d){if(p.value<lo)lo=p.value;if(p.value>hi)hi=p.value}
+    const ofr=LC.levels.filter(l=>l.price<lo||l.price>hi);
+    out.textContent=ofr.length&&!LC.fit?`Fuera del rango del gráfico: ${ofr.map(l=>l.title+' '+fu(l.price)).join(' · ')}. Marca "Ajustar escala a mis niveles" para verlos.`:'';
+  }
+}
+async function mountLC(tab){
+  const host=$('lcHost');if(!host)return;
+  if(LC.chart){try{LC.chart.remove()}catch{}}
+  Object.assign(LC,{chart:null,series:null,lines:[],tab:null,data:null});
+  const msg=$('lcMsg');
+  if(!window.LightweightCharts){msg.textContent='No se pudo cargar la librería del gráfico.';return}
+  const rk=tab.hr||'3M';
+  const data=await fetchHist(tab.asset,rk);
+  if($('lcHost')!==host||S.active!==tab.id||(tab.hr||'3M')!==rk)return;
+  if(!data||!data.length){msg.textContent='No se pudo cargar el historial de precios ahora mismo. Prueba otro rango o recarga la página.';return}
+  msg.hidden=true;
+  const ac=lcVar('--ac'),bd=lcVar('--bd');
+  const chart=LightweightCharts.createChart(host,{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:lcVar('--dim'),fontFamily:'Inter, system-ui, sans-serif'},grid:{vertLines:{color:bd},horzLines:{color:bd}},rightPriceScale:{borderColor:bd},timeScale:{borderColor:bd,timeVisible:rk==='1D'||rk==='1M'},localization:{locale:'es-ES'}});
+  const series=chart.addAreaSeries({lineColor:ac,topColor:ac+'55',bottomColor:ac+'05',lineWidth:2,autoscaleInfoProvider:orig=>{const r=orig();if(!r||!LC.fit||!LC.levels.length)return r;const ps=LC.levels.map(l=>l.price);return{priceRange:{minValue:Math.min(r.priceRange.minValue,...ps),maxValue:Math.max(r.priceRange.maxValue,...ps)},margins:r.margins}}});
+  series.setData(data);
+  chart.timeScale().fitContent();
+  Object.assign(LC,{chart,series,lines:[],tab:tab.id,data,fit:!!tab.lcFit});
+  updLines(tab);
+}
+function wireLC(tab){
+  document.querySelectorAll('.lc-rng button').forEach(b=>b.addEventListener('click',()=>{
+    if((tab.hr||'3M')===b.dataset.hr)return;
+    tab.hr=b.dataset.hr;save();
+    document.querySelectorAll('.lc-rng button').forEach(x=>x.classList.toggle('on',x===b));
+    const m=$('lcMsg');if(m){m.hidden=false;m.textContent='Cargando historial de precios…'}
+    mountLC(tab);
+  }));
+  const f=$('lcFit');
+  if(f)f.addEventListener('change',()=>{tab.lcFit=f.checked;LC.fit=f.checked;save();updLines(tab)});
 }
 
 /* ═══ GRÁFICO TÉCNICO (TradingView) ═══ */
@@ -734,6 +858,7 @@ function patchSim(tab){
     if(cells[3]){cells[3].textContent=fp(r);cells[3].className='r '+c}
     if(cells[4]){cells[4].textContent=m.toFixed(2)+'x';cells[4].className='r '+c}
   } else cells.forEach(c=>{c.textContent='—';c.className='r'});
+  updLines(tab);
 }
 
 /* ═══ HISTORY TAB ═══ */
@@ -1164,7 +1289,7 @@ function checkAlerts(symbol,price){
       if('Notification'in window&&Notification.permission==='granted'){try{new Notification(`⚠️ Alerta ${sym}`,{body:msgs[a.type]})}catch{}}
       if(a.email&&ejOk&&S.cfg.svc&&S.cfg.tpl){try{emailjs.send(S.cfg.svc,S.cfg.tpl,{asset:sym,price:fu(price),target:a.type.startsWith('pct')?a.value+'%':fu(a.value),alert_type:a.type,to_email:S.cfg.email}).catch(()=>{})}catch{}}
       // refresh alert list inline
-      if(tab.id===S.active){const list=$('alList');if(list){list.innerHTML=buildAlertListHtml(tab);wireAlBtns(tab)}}
+      if(tab.id===S.active){const list=$('alList');if(list){list.innerHTML=buildAlertListHtml(tab);wireAlBtns(tab)}updLines(tab)}
     }
   }
 }
