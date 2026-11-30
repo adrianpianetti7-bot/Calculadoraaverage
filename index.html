@@ -251,6 +251,12 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .sv-line{stroke:var(--hist);fill:none;stroke-width:2;stroke-linejoin:round}
 .sv-area{fill:var(--hist);opacity:.14}
 .sv-dot{fill:var(--hist)}
+.sv-svg text.sv-rt{fill:var(--hist)}
+.sv-svg text.sv-lt{fill:var(--ac)}
+.sv-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--dim);margin-bottom:6px}
+.sv-leg span{display:inline-flex;align-items:center;gap:6px}
+.sv-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ac)}
+.sv-leg i.ln{height:3px;border-radius:2px;width:14px;background:var(--hist)}
 .sv-table{width:100%;border-collapse:collapse;min-width:780px;font-variant-numeric:tabular-nums}
 .sv-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:0 8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
 .sv-table td{padding:7px 8px;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:middle}
@@ -785,6 +791,25 @@ function svChart(kind,vals,labels,fmt,aria){
   }
   return`<svg class="sv-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${g}</svg>`;
 }
+function svNice(mx){mx=Math.max(mx,0.01);const mag=Math.pow(10,Math.floor(Math.log10(mx))),nm=mx/mag;return(nm<=1?1:nm<=2?2:nm<=5?5:10)*mag}
+function svCombo(a,b,labels){
+  const W=560,H=230,L=56,R=56,T=18,B=30,pw=W-L-R,ph=H-T-B,n=a.length;
+  if(!n)return'<div class="hist-empty"><p>Añade un mes para ver el gráfico.</p></div>';
+  const ta=svNice(Math.max(...a)),tb=svNice(Math.max(...b));
+  const ya=v=>T+ph-(v/ta)*ph,yb=v=>T+ph-(v/tb)*ph,slot=pw/n,cx=i=>L+slot*(i+.5);
+  let g='';
+  for(let i=0;i<=4;i++){const yy=ya(ta*i/4);g+=`<line class="sv-grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="sv-lt" x="${L-6}" y="${yy+3}" text-anchor="end">${svAx(ta*i/4)}</text><text class="sv-rt" x="${W-R+6}" y="${yy+3}" text-anchor="start">${svAx(tb*i/4)}</text>`}
+  const every=Math.ceil(n/10);
+  labels.forEach((l,i)=>{if(i%every===0)g+=`<text x="${cx(i)}" y="${H-10}" text-anchor="middle">${l}</text>`});
+  const bw=Math.min(40,slot*.6);
+  a.forEach((v,i)=>{g+=`<rect class="sv-bar" x="${cx(i)-bw/2}" y="${ya(v)}" width="${bw}" height="${Math.max(0,ya(0)-ya(v))}" rx="2"><title>${labels[i]}: ahorro ${fe(v)}</title></rect>`});
+  const pts=b.map((v,i)=>[cx(i),yb(v)]);
+  g+=`<path class="sv-line" d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}"/>`;
+  pts.forEach((p,i)=>{g+=`<circle class="sv-dot" cx="${p[0]}" cy="${p[1]}" r="${i===n-1?4.5:3}"><title>${labels[i]}: interés acumulado ${fe(b[i])}</title></circle>`});
+  const lp=pts[n-1];
+  g+=`<text class="sv-val" x="${Math.min(lp[0],W-R-24)}" y="${Math.max(10,lp[1]-9)}" text-anchor="middle">${fe(b[n-1])}</text>`;
+  return`<svg class="sv-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ahorro de cada mes en barras e interés acumulado en línea">${g}</svg>`;
+}
 function svFill(){
   const s=S.savings,c=svCompute(),con=$('tabContent');
   const last=c[c.length-1]||{bal:parseFloat(s.opening)||0,cum:0};
@@ -798,7 +823,7 @@ function svFill(){
   $('svKPct').textContent=dep>0?(last.cum/dep*100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %':'—';
   $('svFD').textContent=fe(c.reduce((a,r)=>a+r.dep,0));$('svFI').textContent=fe(last.cum);$('svFB').textContent=fe(last.bal);
   const labs=s.rows.map(r=>svLabel(r.month));
-  $('svCh1').innerHTML=svChart('bar',c.map(r=>r.dep),labs,v=>Math.round(v)+' €','Ahorro aportado cada mes');
+  $('svCh1').innerHTML=svCombo(c.map(r=>r.dep),c.map(r=>r.cum),labs);
   $('svCh2').innerHTML=svChart('line',c.map(r=>r.cum),labs,fe,'Interés acumulado mes a mes');
 }
 function renderSavings(){
@@ -827,7 +852,7 @@ function renderSavings(){
       <div class="sv-k"><span>Interés sobre lo ahorrado</span><b id="svKPct"></b></div>
     </div>
     <div class="sv-charts">
-      <div class="sv-ch"><h4>Ahorro de cada mes</h4><div id="svCh1"></div></div>
+      <div class="sv-ch"><h4>Ahorro de cada mes e interés acumulado</h4><div class="sv-leg"><span><i></i>Ahorro del mes (eje izq.)</span><span><i class="ln"></i>Interés acumulado (eje der.)</span></div><div id="svCh1"></div></div>
       <div class="sv-ch"><h4>Interés acumulado mes a mes</h4><div id="svCh2"></div></div>
     </div>
     <div class="panel">
