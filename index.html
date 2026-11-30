@@ -104,8 +104,8 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .tv-panel{margin-bottom:14px}
 .tv-panel .ph a{color:var(--ac);text-decoration:none;font-size:12px;font-weight:600}
 .tv-panel .ph a:hover{text-decoration:underline}
-.tv-host{position:relative;height:600px;background:var(--sf)}
-@media(max-width:600px){.tv-host{height:440px}}
+.tv-host{position:relative;height:440px;background:var(--sf)}
+@media(max-width:600px){.tv-host{height:360px}}
 .tv-host .tradingview-widget-container__widget{position:relative;z-index:1;width:100%}
 .tv-host iframe{display:block;width:100%!important}
 .tv-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);z-index:0}
@@ -606,12 +606,13 @@ function mountChart(tab){
   const host=$('tvChart');if(!host)return;
   const sym=tvSym(tab.asset);if(!sym)return;
   const theme=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
-  const h=host.clientHeight||600;
+  const h=host.clientHeight||440;
   host.innerHTML=`<div class="tradingview-widget-container__widget" style="height:${h}px"></div><p class="tv-fb" hidden></p>`;
   const sc=document.createElement('script');
-  sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.src='https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
   sc.async=true;
-  sc.textContent=JSON.stringify({autosize:false,width:'100%',height:h,symbol:sym,interval:'D',timezone:'Europe/Madrid',theme,style:'1',locale:'es',allow_symbol_change:true,withdateranges:true,hide_side_toolbar:false,calendar:false,support_host:'https://www.tradingview.com'});
+  const ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#3ECFA0';
+  sc.textContent=JSON.stringify({symbols:[[tab.asset.name||tab.asset.symbol,sym+'|1D']],chartOnly:false,width:'100%',height:h,autosize:false,locale:'es',colorTheme:theme,isTransparent:true,showVolume:false,showMA:false,hideDateRanges:false,hideMarketStatus:false,hideSymbolLogo:false,scalePosition:'right',scaleMode:'Normal',fontSize:'11',noTimeScale:false,valuesTracking:'1',changeMode:'price-and-percent',chartType:'area',lineWidth:2,lineType:0,lineColor:ac,topColor:ac+'55',bottomColor:ac+'05',dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M']});
   sc.onerror=()=>{const f=host.querySelector('.tv-fb');if(f)f.hidden=false;if(f)f.innerHTML=`El gráfico no se puede cargar aquí.&nbsp;<a href="${tvUrl(tab.asset)}" target="_blank" rel="noopener">Ábrelo en TradingView ↗</a>`};
   host.appendChild(sc);
 }
