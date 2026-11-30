@@ -100,6 +100,15 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .up{background:var(--bull-d);color:var(--bull)}.down{background:var(--bear-d);color:var(--bear)}
 .lh-ts{font-size:11px;color:var(--muted);margin-left:auto}
 .search-hint{font-size:12px;color:var(--muted);padding:0 2px}
+/* GRÁFICO TRADINGVIEW */
+.tv-panel{margin-bottom:14px}
+.tv-panel .ph a{color:var(--ac);text-decoration:none;font-size:12px;font-weight:600}
+.tv-panel .ph a:hover{text-decoration:underline}
+.tv-host{position:relative;height:480px;background:var(--sf)}
+@media(max-width:600px){.tv-host{height:380px}}
+.tv-host .tradingview-widget-container__widget{position:relative;z-index:1;height:100%;width:100%}
+.tv-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);z-index:0}
+.tv-fb a{color:var(--ac)}
 
 /* GRID */
 .grid{display:grid;grid-template-columns:1fr 310px;gap:14px;align-items:start}
@@ -520,6 +529,7 @@ function renderAsset(tab){
       </div>
       <span class="lh-ts" id="lhts_${tab.id}">${pc?'Act. '+new Date(pc.ts).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):''}</span>
     </div>
+    ${tab.asset?`<div class="panel tv-panel"><div class="ph"><span class="ph-t">Gráfico ${tab.asset.symbol}</span><a href="${tvUrl(tab.asset)}" target="_blank" rel="noopener">Abrir en TradingView ↗</a></div><div class="tv-host tradingview-widget-container" id="tvChart"></div></div>`:''}
     <div class="grid">
       <div>
         <div class="panel">
@@ -574,6 +584,34 @@ function renderAsset(tab){
     </div>`;
 
   wireAsset(tab);
+  mountChart(tab);
+}
+
+/* ═══ GRÁFICO TÉCNICO (TradingView) ═══ */
+function tvSym(a){
+  if(!a||!a.symbol)return null;
+  const s=a.symbol.toUpperCase();
+  const map={'^GSPC':'SP:SPX','^NDX':'NASDAQ:NDX','^IXIC':'NASDAQ:IXIC','^DJI':'DJ:DJI','^IBEX':'BME:IBC','^GDAXI':'XETR:DAX','^STOXX50E':'TVC:SX5E','^FTSE':'TVC:UKX','^N225':'TVC:NI225','^VIX':'TVC:VIX','GC=F':'COMEX:GC1!','SI=F':'COMEX:SI1!','HG=F':'COMEX:HG1!','CL=F':'NYMEX:CL1!','BZ=F':'NYMEX:BB1!','NG=F':'NYMEX:NG1!'};
+  if(map[s])return map[s];
+  const cm=s.match(/^(.+)-(USD|USDT|EUR)$/);
+  if(cm&&(a.type==='CRYPTOCURRENCY'||a.cgId))return cm[2]==='EUR'?'KRAKEN:'+cm[1]+'EUR':'BINANCE:'+cm[1]+'USDT';
+  if(/=X$/.test(s))return'FX_IDC:'+s.replace('=X','');
+  const sfx={'.L':'LSE:','.DE':'XETR:','.F':'FWB:','.AS':'EURONEXT:','.PA':'EURONEXT:','.BR':'EURONEXT:','.LS':'EURONEXT:','.MI':'MIL:','.MC':'BME:','.SW':'SIX:','.TO':'TSX:','.HK':'HKEX:','.T':'TSE:'};
+  for(const k in sfx)if(s.endsWith(k))return sfx[k]+s.slice(0,-k.length).replace(/-/g,'_');
+  return s.replace(/-/g,'.');
+}
+function tvUrl(a){const t=tvSym(a);return'https://es.tradingview.com/chart/?symbol='+encodeURIComponent(t||'')}
+function mountChart(tab){
+  const host=$('tvChart');if(!host)return;
+  const sym=tvSym(tab.asset);if(!sym)return;
+  const theme=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
+  host.innerHTML='<div class="tradingview-widget-container__widget"></div><p class="tv-fb">Cargando gráfico de TradingView…</p>';
+  const sc=document.createElement('script');
+  sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.async=true;
+  sc.textContent=JSON.stringify({autosize:true,symbol:sym,interval:'D',timezone:'Europe/Madrid',theme,style:'1',locale:'es',allow_symbol_change:true,withdateranges:true,hide_side_toolbar:false,calendar:false,support_host:'https://www.tradingview.com'});
+  sc.onerror=()=>{const f=host.querySelector('.tv-fb');if(f)f.innerHTML=`El gráfico no se puede cargar aquí.&nbsp;<a href="${tvUrl(tab.asset)}" target="_blank" rel="noopener">Ábrelo en TradingView ↗</a>`};
+  host.appendChild(sc);
 }
 
 function buildAlertListHtml(tab){
@@ -1217,6 +1255,7 @@ $('themeBtn').addEventListener('click',()=>{
   theme=theme==='dark'?'light':'dark';
   try{localStorage.setItem('sc-theme',theme)}catch{}
   applyTheme(theme);
+  renderAll();
 });
 
 renderAll();
