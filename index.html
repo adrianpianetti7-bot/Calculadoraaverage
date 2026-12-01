@@ -1284,13 +1284,13 @@ const fe0=n=>Math.round(+n||0).toLocaleString('de-DE')+' €';
 const GASTOS=[
   ['Alquiler (tu mitad)',500],['Comida',300],['Darwin Zero + VPS',85],
   ['Cuota préstamo N26',75.76,'2031-02'],['Adeslas',75,'2027-02'],['Transporte',35],
-  ['Gym con sauna',26],['Claude',22],['Pádel',20],['Internet',10]];
+  ['Gym con sauna',26],['Claude',22],['Pádel',20],['Internet',10],['Intereses overdraft N26',5,'2027-03']];
 const gastosMes=ym=>GASTOS.filter(g=>!g[2]||ym<=g[2]);
 const sumG=ym=>gastosMes(ym).reduce((a,g)=>a+g[1],0);
 
 const DEBT_META={
-  od:{label:'Overdraft N26',sub:'Prioridad 1 · objetivo: saldarlo con la nómina de diciembre (enero 2027)',max:500},
-  rachel:{label:'Rachel',sub:'Prioridad 2 · con el excedente desde febrero, o de golpe con el primer retiro FTMO',max:1000},
+  od:{label:'Overdraft N26',sub:'Prioridad 1 · saldarlo entre enero y marzo 2027 · ~5 €/mes de intereses mientras tanto',max:500},
+  rachel:{label:'Rachel',sub:'Prioridad 2 · con el excedente desde abril, o de golpe con el primer retiro FTMO',max:1000},
   comun:{label:'Fondo común (deuda con pareja)',sub:'Prioridad 3 · tras Rachel, con excedente y Noruega 2027',max:2000},
   n26:{label:'Préstamo N26 · TAE 14,25 %',sub:'75,76 €/mes hasta feb 2031 · adelantar con FTMO o Noruega',max:3300}};
 
@@ -1351,11 +1351,11 @@ function renderHoy(){
       <div class="panel"><div class="ph"><span class="ph-t">Gastos fijos</span><span class="rm-tag">${fe2(fijos)}</span></div><div class="pb">
         ${gRows}
         <div class="rm-row tot"><span>Total ${ymName(ym)}</span><b>${fe2(fijos)}</b></div>
-        <p class="rm-note">Desde marzo 2027, sin Adeslas: <b>${fe2(sumG('2027-03'))}</b>. Cuando termine el préstamo N26 (feb 2031): <b>${fe2(sumG('2031-03'))}</b>. Gym y pádel se quedan: son salud.</p>
+        <p class="rm-note">Desde marzo 2027, sin Adeslas: <b>${fe2(sumG('2027-03'))}</b>. Con el overdraft saldado (abril): <b>${fe2(sumG('2027-04'))}</b>. Cuando termine el préstamo N26 (feb 2031): <b>${fe2(sumG('2031-03'))}</b>. Gym y pádel se quedan: son salud.</p>
       </div></div>
       <div class="panel"><div class="ph"><span class="ph-t">Próximos pasos</span></div><div class="pb rm-steps">
         <div class="rm-step now"><div class="rm-step-m">Esta semana</div><div><div class="rm-step-t">Aporte a Trading 212 y deuda con la pareja</div><div class="rm-step-d">Con la nómina de noviembre: 163 € a Trading 212 (excepcional, el 10 % sería ${fe2(p.neto*.1)}) y 126 € a tu pareja.</div></div></div>
-        <div class="rm-step"><div class="rm-step-m">Enero</div><div><div class="rm-step-t">Atacar el overdraft N26</div><div class="rm-step-d">Con la nómina de diciembre, después del 10 % y los fijos, todo el excedente va a los 500 €.</div></div></div>
+        <div class="rm-step"><div class="rm-step-m">Ene → Mar</div><div><div class="rm-step-t">Saldar el overdraft N26</div><div class="rm-step-d">Los 500 € con el excedente de cada mes, después del 10 % y los fijos. Hasta entonces, ~5 €/mes de intereses (ya sumados en los fijos).</div></div></div>
         <div class="rm-step"><div class="rm-step-m">26 feb</div><div><div class="rm-step-t">Recibos de alquiler oct–dic 2026</div><div class="rm-step-d">Subirlos en habitatge.gencat.cat para cobrar la ayuda (250 €/mes, a nombre de Amparo).</div></div></div>
         <div class="rm-step"><div class="rm-step-m">Ayuda</div><div><div class="rm-step-t">Alquiler jóvenes · 250 €/mes hasta feb 2028</div><div class="rm-step-d">100 % al fondo de emergencias de pareja: ~2.000 € en feb 2027, 6.000 € en total. Ligada a este piso: mudarse en mar 2028.</div></div></div>
       </div></div>
@@ -1404,10 +1404,10 @@ function render2027(){
   const sv=svNow(),ym=nowYM(),p=S.plan;
   const proj=projT212(sv.bal,140,'2027-12');
   const steps=[
-    ['2027-01','Enero','Overdraft N26 saldado','La nómina de diciembre, tras el 10 % y los fijos, liquida los 500 €.'],
+    ['2027-03','Ene → Mar','Overdraft N26 saldado','Los 500 € con los excedentes de enero a marzo. Mientras tanto, ~5 €/mes de intereses; al saldarlo, desaparecen.'],
     ['2027-02','Febrero','Trading 212 ~387 € · fondo común ~2.000 €','Fondo común de pareja en TradeRepublic con los atrasos de la ayuda. Último mes con Adeslas. Recibos oct–dic de alquiler hasta el 26.'],
-    ['2027-03','Marzo','Gastos fijos bajan a '+fe2(sumG('2027-03')),'Sin Adeslas. Excedente para Rachel después del 10 %.'],
-    ['2027-07','Feb → Jul','Rachel saldada (1.000 €)','Con el excedente mensual. Si llega antes el primer retiro FTMO (~1.500 €): 1.000 € a Rachel y 500 € a N26.'],
+    ['2027-03','Marzo','Gastos fijos bajan a '+fe2(sumG('2027-03')),'Sin Adeslas. El excedente termina de cerrar el overdraft; desde abril va a Rachel.'],
+    ['2027-07','Abr → Jul','Rachel saldada (1.000 €)','Con el excedente mensual desde abril. Si llega antes el primer retiro FTMO (~1.500 €): 1.000 € a Rachel y 500 € a N26.'],
     ['2027-09','Jun → Sep','Noruega, verano: +7.000 € netos','2.000 € colchón · ~2.110 € liquidar N26 · ~1.000 € fondo común · 1.000 € mudanza · ~890 € resto. Año de limpieza total.'],
     ['2028-02','Oct → Feb','Nueva base sin deudas','Oct 2027 a feb 2028. Sin N26 ni Adeslas. Mudanza recomendada en mar 2028, cuando termina la ayuda de alquiler.']];
   const cur=steps.findIndex(s=>ym<=s[0]);
@@ -1415,11 +1415,11 @@ function render2027(){
     return`<div class="rm-step${done?' done':''}${i===cur?' now':''}"><div class="rm-step-m">${m}</div><div><div class="rm-step-t">${t}</div><div class="rm-step-d">${d}</div></div></div>`}).join('');
   $('tabContent').innerHTML=`<div class="rm-wrap">
     <div class="rm-head">
-      <div><h1>2027, el año de limpieza</h1><p>Overdraft en enero, Rachel antes del verano, Noruega cierra N26 y el fondo común. El ahorro sigue creciendo cada mes, despacio y sin tocarlo.</p></div>
+      <div><h1>2027, el año de limpieza</h1><p>Overdraft antes de abril, Rachel antes del verano, Noruega cierra N26 y el fondo común. El ahorro sigue creciendo cada mes, despacio y sin tocarlo.</p></div>
     </div>
     <div class="sv-kpis">
       <div class="sv-k"><span>Trading 212 en dic 2027</span><b class="rm-pos">${fe0(proj)}</b><em>Desde ${fe2(sv.bal)} + 140 €/mes al ${(sv.rate*100).toLocaleString('es-ES',{maximumFractionDigits:2})} % TAE</em></div>
-      <div class="sv-k"><span>Gastos fijos desde marzo</span><b>${fe2(sumG('2027-03'))}</b><em>Antes ${fe2(sumG('2027-02'))}</em></div>
+      <div class="sv-k"><span>Gastos fijos desde abril</span><b>${fe2(sumG('2027-04'))}</b><em>Sin Adeslas ni overdraft · hoy ${fe2(sumG('2027-02'))}</em></div>
       <div class="sv-k"><span>Noruega 2027</span><b class="rm-acc">+7.000 €</b><em>Jun–sep · netos estimados</em></div>
       <div class="sv-k"><span>Deudas hoy</span><b class="rm-neg">${fe0(p.debts.reduce((a,d)=>a+(+d.amt||0),0))}</b><em>Objetivo dic 2027: solo lo que quede de N26</em></div>
     </div>
