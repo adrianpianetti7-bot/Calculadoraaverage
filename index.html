@@ -13,6 +13,7 @@
   --bull-d:rgba(34,197,94,.08);--bear-d:rgba(240,82,82,.08);
   --ext:#818CF8;--ext-d:rgba(129,140,248,.1);
   --hist:#F59E0B;--hist-d:rgba(245,158,11,.1);
+  --rm:#60A5FA;--rm-d:rgba(96,165,250,.1);
   --r:9px;color-scheme:dark;
 }
 @media(prefers-color-scheme:light){
@@ -22,7 +23,7 @@
     --ac:#0E9F6E;--ac-d:rgba(14,159,110,.08);
     --bull:#15803D;--bear:#DC2626;
     --bull-d:rgba(21,128,61,.07);--bear-d:rgba(220,38,38,.07);
-    --ext:#6366F1;--ext-d:rgba(99,102,241,.08);
+    --ext:#6366F1;--ext-d:rgba(99,102,241,.08);--rm:#2563EB;--rm-d:rgba(37,99,235,.08);
     color-scheme:light;
   }
 }
@@ -32,7 +33,7 @@
   --ac:#0E9F6E;--ac-d:rgba(14,159,110,.08);
   --bull:#15803D;--bear:#DC2626;
   --bull-d:rgba(21,128,61,.07);--bear-d:rgba(220,38,38,.07);
-  --ext:#6366F1;--ext-d:rgba(99,102,241,.08);
+  --ext:#6366F1;--ext-d:rgba(99,102,241,.08);--rm:#2563EB;--rm-d:rgba(37,99,235,.08);
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0}
@@ -330,6 +331,69 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .ndot.ok{background:var(--bull)}.ndot.no{background:var(--bear)}
 .ejinfo{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:12px;color:var(--dim);line-height:1.6;margin-bottom:12px}
 .ejinfo code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:11px;color:var(--fg)}
+/* ROADMAP · Hoy y 2027 */
+.tab-item.rm-tab{border-color:var(--rm);background:var(--rm-d);font-weight:600}
+.tab-item.rm-tab.active{border-color:var(--rm);background:color-mix(in srgb,var(--rm) 16%,var(--sf))}
+.tab-sep{width:1px;height:20px;background:var(--bd);flex-shrink:0;margin:0 4px}
+.rm-wrap{display:flex;flex-direction:column;gap:12px;padding-bottom:40px}
+.rm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 28px;padding:4px 0 2px}
+.rm-head h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,4vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.rm-head h1::first-letter{text-transform:uppercase}
+.rm-head p{color:var(--dim);font-size:14px;margin-top:6px;max-width:62ch;line-height:1.5}
+.rm-quote{font-size:12px;color:var(--muted);font-style:italic;max-width:44ch;line-height:1.5}
+.sv-k em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}
+.rm-pos{color:var(--bull)}.rm-neg{color:var(--bear)}.rm-acc{color:var(--rm)}
+.rm-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.rm-grid{grid-template-columns:minmax(0,1fr)}}
+.rm-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.rm-row:last-child{border-bottom:none}
+.rm-row>span{color:var(--dim);min-width:0}
+.rm-row b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.rm-row.tot>span,.rm-row.tot b{color:var(--fg);font-weight:700}
+.rm-row.off{opacity:.45}
+.rm-tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--dim);white-space:nowrap}
+.rm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.rm-form .sv-in{width:100%}
+.rm-form small{font-size:11px;color:var(--muted)}
+.rm-split{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px;margin:16px 0 8px;background:var(--card)}
+.rm-split i{display:block;height:100%;min-width:3px}
+.rm-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--dim)}
+.rm-leg span{white-space:nowrap}
+.rm-leg span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.rm-result{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-top:14px;padding:12px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--bd)}
+.rm-result>span{color:var(--dim);font-size:13px}
+.rm-result b{font-family:'Space Grotesk',sans-serif;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rm-note{font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:10px}
+.rm-debt{padding:11px 0;border-bottom:1px solid var(--bd)}
+.rm-debt:last-of-type{border-bottom:none}
+.rm-debt-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rm-debt-top>div{min-width:0}
+.rm-debt-top strong{font-size:13.5px;font-weight:600}
+.rm-debt .sv-in{width:100px;text-align:right;flex-shrink:0}
+.rm-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:600px){.topbar{flex-wrap:wrap}.tab-bar{order:3;flex-basis:100%}.tb-actions,.add-tab-wrap{margin-left:auto}}
+.rm-sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.rm-track{height:5px;background:var(--card);border-radius:3px;overflow:hidden;margin-top:8px}
+.rm-track i{display:block;height:100%;background:var(--bear);transition:width .3s}
+.rm-steps{display:flex;flex-direction:column}
+.rm-step{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:11px 0;border-bottom:1px solid var(--bd)}
+.rm-step:last-child{border-bottom:none}
+.rm-step-m{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--rm);white-space:nowrap}
+.rm-step-t{font-weight:600;font-size:14px;line-height:1.35}
+.rm-step-d{font-size:13px;color:var(--dim);margin-top:3px;line-height:1.5}
+.rm-step.done .rm-step-m{color:var(--bull)}
+.rm-step.done .rm-step-t::after{content:' ✓';color:var(--bull)}
+.rm-step.now{background:linear-gradient(90deg,var(--rm-d),transparent);margin:0 -14px;padding-inline:14px}
+.rm-hitos{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.rm-hito{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;min-width:0}
+.rm-hito.ok{border-color:color-mix(in srgb,var(--bull) 55%,var(--bd));background:var(--bull-d)}
+.rm-hito small{font-size:11px;color:var(--muted);font-weight:600}
+.rm-hito b{display:block;font-family:'Space Grotesk',sans-serif;font-size:14px;margin:3px 0 2px;line-height:1.3}
+.rm-hito p{font-size:12px;color:var(--dim)}
+.rm-hito .rm-track i{background:var(--ac)}
+.rm-hito.ok .rm-track i{background:var(--bull)}
+.rm-years{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.rm-ri .sv-in{width:100%}
 </style>
 
 <div class="toast-wrap" id="tw"></div>
@@ -432,6 +496,10 @@ let ghBlock=FRESH; // no sobrescribir la copia de GitHub con una app vacía
 let S = load() || {tabs:[],active:null,cfg:{email:'',pk:'',svc:'',tpl:''},history:{trades:[],nextId:1},portfolio:{items:[],nextId:1}};
 if(!S.history)S.history={trades:[],nextId:1};
 if(!S.portfolio)S.portfolio={items:[],nextId:1};
+const PLAN_DEF=()=>({neto:1412.18,t212:163,pareja:126,otros:0,
+  debts:[{id:'od',amt:500},{id:'rachel',amt:1000},{id:'comun',amt:2000},{id:'n26',amt:2930}],
+  realInt:[{id:1,month:'2026-11',amt:0.02,note:'Hito 1 · primeros intereses con 27 € (0,01 € + 0,01 €)'}],nextId:2});
+if(!S.plan)S.plan=PLAN_DEF();
 const SAV_START='2026-11';
 if(!S.savings||S.savings.example)S.savings={rate:S.savings?S.savings.rate:3,opening:0,example:true,nextId:2,rows:[
   {id:1,month:SAV_START,dep:150,rate:null}]};
@@ -453,12 +521,14 @@ function calc(tab){
   return{cost,units,avg:units>0?cost/units:null,v};
 }
 
-function save(){try{localStorage.setItem('sc4',JSON.stringify({tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio}))}catch{}}
+function save(){try{localStorage.setItem('sc4',JSON.stringify({tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio,plan:S.plan}))}catch{}}
 function load(){try{const s=localStorage.getItem('sc4');return s?JSON.parse(s):null}catch{return null}}
 
 /* ═══ TABS ═══ */
 const HIST_ID = 'history';
 const SAV_ID = 'ahorro';
+const HOY_ID = 'hoy', Y27_ID = 'y2027';
+const FIXED_IDS = [HIST_ID, SAV_ID, HOY_ID, Y27_ID];
 function mkTab(broker='t212'){return{id:uid(),type:'asset',broker,asset:null,entries:[],eid:1,sell:'',alerts:[],aid:1,atype:'price-above',aeml:false}}
 
 function addTab(broker='t212'){const t=mkTab(broker);S.tabs.push(t);S.active=t.id;save();renderAll()}
@@ -479,6 +549,15 @@ function at(){return S.tabs.find(t=>t.id===S.active)||{type:'history'}}
 /* ═══ TAB BAR ═══ */
 function renderBar(){
   const bar=$('tabBar');bar.innerHTML='';
+  // roadmap tabs (fijas, al principio)
+  [[HOY_ID,'Hoy'],[Y27_ID,'2027']].forEach(([id,l])=>{
+    const d=document.createElement('div');
+    d.className='tab-item rm-tab'+(S.active===id?' active':'');
+    d.textContent=l;
+    d.addEventListener('click',()=>switchTab(id));
+    bar.appendChild(d);
+  });
+  const sep=document.createElement('div');sep.className='tab-sep';bar.appendChild(sep);
   // asset tabs
   S.tabs.filter(t=>t.type==='asset').forEach(t=>{
     const sym=t.asset?t.asset.symbol:'?';
@@ -997,6 +1076,7 @@ function svFill(){
   let run=parseFloat(s.opening)||0;const totals=c.map(r=>run+=r.dep);
   $('svCh1').innerHTML=svChart('bar',totals,labs,v=>Math.round(v).toLocaleString('es-ES')+' €','Total ahorrado acumulado al final de cada mes');
   $('svCh2').innerHTML=svChart('line',c.map(r=>r.cum),labs,fe,'Interés acumulado mes a mes');
+  const h=$('rmHitos');if(h)h.outerHTML=hitosHtml();
 }
 function renderSavings(){
   const s=S.savings;
@@ -1007,6 +1087,7 @@ function renderSavings(){
     <td class="sv-n" data-c="open"></td><td class="sv-n sv-int" data-c="int"></td><td class="sv-n sv-int" data-c="cum"></td><td class="sv-n" data-c="bal"></td>
     <td><button class="hist-del" data-del="${r.id}" aria-label="Quitar mes">×</button></td></tr>`).join('');
   $('tabContent').innerHTML=`<div class="sv-wrap">
+    ${hitosHtml()}
     <div class="panel">
       <div class="ph"><span class="ph-t">💰 Ahorro e interés compuesto</span></div>
       <div class="pb">
@@ -1035,6 +1116,7 @@ function renderSavings(){
         <tfoot><tr><td>Total</td><td class="sv-n" id="svFD" style="text-align:left"></td><td></td><td></td><td></td><td class="sv-n sv-int" id="svFI"></td><td class="sv-n" id="svFB"></td><td></td></tr></tfoot>
       </table></div></div>
     </div>
+    ${rentaHtml()}
   </div>`;
   const upd=()=>{save();svFill()};
   $('svRate').addEventListener('input',e=>{s.rate=parseFloat(e.target.value)||0;s.example=false;upd();
@@ -1056,6 +1138,7 @@ function renderSavings(){
     s.rows.push({id:s.nextId++,month:svNext(l&&l.month),dep:l?l.dep:0,rate:null});
     s.example=false;save();renderSavings();
   });
+  wireRenta();
   svFill();
 }
 
@@ -1188,6 +1271,230 @@ function wireHistory(){
     navigator.clipboard.writeText(csv).then(()=>toast({icon:'📋',cls:'bt',title:'CSV copiado',msg:'Pegalo en Google Sheets o Excel.'})).catch(()=>toast({icon:'⚠️',cls:'rt',title:'No se pudo copiar',msg:'Copiá el texto manualmente.'}));
   });
   wirePie();
+}
+
+/* ═══ ROADMAP · HOY Y 2027 ═══ */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowYM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ymName=ym=>new Date(ym+'-15T12:00:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+const fe2=n=>(+n||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const fe0=n=>Math.round(+n||0).toLocaleString('de-DE')+' €';
+
+// [concepto, importe, último mes en que se paga]
+const GASTOS=[
+  ['Alquiler (tu mitad)',500],['Comida',300],['Darwin Zero + VPS',85],
+  ['Cuota préstamo N26',75.76,'2031-02'],['Adeslas',75,'2027-02'],['Transporte',35],
+  ['Gym con sauna',26],['Claude',22],['Pádel',20],['Internet',10]];
+const gastosMes=ym=>GASTOS.filter(g=>!g[2]||ym<=g[2]);
+const sumG=ym=>gastosMes(ym).reduce((a,g)=>a+g[1],0);
+
+const DEBT_META={
+  od:{label:'Overdraft N26',sub:'Prioridad 1 · objetivo: saldarlo con la nómina de diciembre (enero 2027)',max:500},
+  rachel:{label:'Rachel',sub:'Prioridad 2 · con el excedente desde febrero, o de golpe con el primer retiro FTMO',max:1000},
+  comun:{label:'Fondo común (deuda con pareja)',sub:'Prioridad 3 · tras Rachel, con excedente y Noruega 2027',max:2000},
+  n26:{label:'Préstamo N26 · TAE 14,25 %',sub:'75,76 €/mes hasta feb 2031 · adelantar con FTMO o Noruega',max:3300}};
+
+// saldo de Trading 212 según la pestaña Ahorro, a día de hoy
+function svNow(){
+  const s=S.savings,c=svCompute(),ym=nowYM();
+  let bal=parseFloat(s.opening)||0,cum=0;
+  s.rows.forEach((r,k)=>{if(r.month&&r.month<=ym){bal=c[k].bal;cum=c[k].cum}});
+  const rate=(parseFloat(s.rate)||0)/100;
+  return{bal,cum,rate,week:bal*(Math.pow(1+rate,1/52)-1),day:bal*(Math.pow(1+rate,1/365)-1)};
+}
+function projT212(fromBal,monthly,toYM){
+  const rm=Math.pow(1+svNow().rate,1/12)-1;let ym=nowYM(),bal=fromBal;
+  while(ym<toYM){ym=svNext(ym);bal=(bal+monthly)*(1+rm)}
+  return bal;
+}
+
+function renderHoy(){
+  const p=S.plan,ym=nowYM(),g=gastosMes(ym),fijos=sumG(ym),sv=svNow();
+  const gRows=GASTOS.map(x=>{const on=!x[2]||ym<=x[2];
+    const tag=x[2]&&x[2]<'2031'?` <span class="rm-tag">hasta ${ymName(x[2]).replace(' de ',' ')}</span>`:'';
+    return`<div class="rm-row${on?'':' off'}"><span>${x[0]}${tag}</span><b>${fe2(x[1])}</b></div>`}).join('');
+  const debts=p.debts.map(d=>{const m=DEBT_META[d.id]||{label:d.id,sub:'',max:d.amt||1};
+    return`<div class="rm-debt"><div class="rm-debt-top"><div><strong>${m.label}</strong><div class="rm-sub">${m.sub}</div></div>
+      <input class="sv-in" type="number" step="0.01" min="0" id="debt_${d.id}" data-debt="${d.id}" value="${d.amt}" aria-label="Pendiente ${m.label}"></div>
+      <div class="rm-track"><i id="dtr_${d.id}" style="width:${Math.min(100,(+d.amt||0)/m.max*100)}%"></i></div></div>`}).join('');
+  $('tabContent').innerHTML=`<div class="rm-wrap">
+    <div class="rm-head">
+      <div><h1>${ymName(ym)}</h1><p>Primero el 10 % a Trading 212, después las obligaciones. El saldo de Trading 212 se lee de la pestaña Ahorro.</p></div>
+      <div class="rm-quote">“Maturity is the ability to reject good alternatives in order to pursue better ones.” Ray Dalio</div>
+    </div>
+    <div class="sv-kpis">
+      <div class="sv-k"><span>Nómina neta</span><b id="hkNeto"></b><em>Nov 2026 · base + incentivos + prorrata</em></div>
+      <div class="sv-k"><span>Gastos fijos del mes</span><b class="rm-neg">${fe2(fijos)}</b><em>${sumG('2027-03')<fijos?'Desde marzo: '+fe2(sumG('2027-03')):g.length+' conceptos'}</em></div>
+      <div class="sv-k"><span>Trading 212 hoy</span><b class="rm-pos">${fe2(sv.bal)}</b><em>~${fe2(sv.week)} de interés por semana</em></div>
+      <div class="sv-k"><span>Deudas pendientes</span><b class="rm-neg" id="hkDebt"></b><em>Overdraft, Rachel, fondo común y N26</em></div>
+    </div>
+    <div class="rm-grid"><div class="rm-col">
+      <div class="panel"><div class="ph"><span class="ph-t">Reparto de la nómina</span><span class="rm-tag" id="hTen"></span></div><div class="pb">
+        <div class="rm-form">
+          <label class="sv-f"><span class="rm-sub">Nómina neta (€)</span><input class="sv-in" id="pNeto" type="number" step="0.01" min="0" value="${p.neto}"></label>
+          <label class="sv-f"><span class="rm-sub">1° Trading 212 (€)</span><input class="sv-in" id="pT212" type="number" step="0.01" min="0" value="${p.t212}"></label>
+          <label class="sv-f"><span class="rm-sub">Deuda pareja (€)</span><input class="sv-in" id="pPareja" type="number" step="0.01" min="0" value="${p.pareja}"></label>
+          <label class="sv-f"><span class="rm-sub">Otros pagos (€)</span><input class="sv-in" id="pOtros" type="number" step="0.01" min="0" value="${p.otros}"></label>
+        </div>
+        <div class="rm-split" id="hSplit" aria-hidden="true"></div>
+        <div class="rm-leg" id="hLeg"></div>
+        <div class="rm-result"><span>Queda después de todo</span><b id="hRes"></b></div>
+        <p class="rm-note" id="hNote"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+          <button class="bp" id="hToSav">Anotar aporte en Ahorro</button>
+          <span class="rm-sub">Escribe el aporte de Trading 212 en la fila de ${ymName(ym)}.</span>
+        </div>
+      </div></div>
+      <div class="panel"><div class="ph"><span class="ph-t">Deudas activas</span><span class="rm-tag">Edita lo pendiente</span></div><div class="pb">${debts}
+        <div class="rm-row tot"><span>Total pendiente</span><b id="hDebtTot"></b></div></div></div>
+      </div><div class="rm-col">
+      <div class="panel"><div class="ph"><span class="ph-t">Gastos fijos</span><span class="rm-tag">${fe2(fijos)}</span></div><div class="pb">
+        ${gRows}
+        <div class="rm-row tot"><span>Total ${ymName(ym)}</span><b>${fe2(fijos)}</b></div>
+        <p class="rm-note">Desde marzo 2027, sin Adeslas: <b>${fe2(sumG('2027-03'))}</b>. Cuando termine el préstamo N26 (feb 2031): <b>${fe2(sumG('2031-03'))}</b>. Gym y pádel se quedan: son salud.</p>
+      </div></div>
+      <div class="panel"><div class="ph"><span class="ph-t">Próximos pasos</span></div><div class="pb rm-steps">
+        <div class="rm-step now"><div class="rm-step-m">Esta semana</div><div><div class="rm-step-t">Aporte a Trading 212 y deuda con la pareja</div><div class="rm-step-d">Con la nómina de noviembre: 163 € a Trading 212 (excepcional, el 10 % sería ${fe2(p.neto*.1)}) y 126 € a tu pareja.</div></div></div>
+        <div class="rm-step"><div class="rm-step-m">Enero</div><div><div class="rm-step-t">Atacar el overdraft N26</div><div class="rm-step-d">Con la nómina de diciembre, después del 10 % y los fijos, todo el excedente va a los 500 €.</div></div></div>
+        <div class="rm-step"><div class="rm-step-m">26 feb</div><div><div class="rm-step-t">Recibos de alquiler oct–dic 2026</div><div class="rm-step-d">Subirlos en habitatge.gencat.cat para cobrar la ayuda (250 €/mes, a nombre de Amparo).</div></div></div>
+        <div class="rm-step"><div class="rm-step-m">Ayuda</div><div><div class="rm-step-t">Alquiler jóvenes · 250 €/mes hasta feb 2028</div><div class="rm-step-d">100 % al fondo de emergencias de pareja: ~2.000 € en feb 2027, 6.000 € en total. Ligada a este piso: mudarse en mar 2028.</div></div></div>
+      </div></div>
+    </div>
+  </div>`;
+  const upd=()=>{
+    const neto=+p.neto||0,t=+p.t212||0,pa=+p.pareja||0,ot=+p.otros||0,res=neto-t-fijos-pa-ot;
+    $('hkNeto').textContent=fe2(neto);
+    $('hTen').textContent='10 % = '+fe2(neto*.1);
+    const seg=[['Trading 212',t,'var(--ac)'],['Gastos fijos',fijos,'var(--muted)'],['Pareja',pa,'var(--hist)'],['Otros',ot,'var(--ext)'],['Libre',Math.max(0,res),'var(--rm)']].filter(x=>x[1]>0);
+    const tot=seg.reduce((a,x)=>a+x[1],0)||1;
+    $('hSplit').innerHTML=seg.map(x=>`<i style="flex:${x[1]/tot};background:${x[2]}"></i>`).join('');
+    $('hLeg').innerHTML=seg.map(x=>`<span style="--c:${x[2]}">${x[0]} ${fe2(x[1])}</span>`).join('');
+    const r=$('hRes');r.textContent=(res>=0?'+':'−')+fe2(Math.abs(res));r.className=res>=0?'rm-pos':'rm-neg';
+    $('hNote').textContent=res<0
+      ?`Faltan ${fe2(-res)}. Se cubren con el margen de BBVA, o el aporte a Trading 212 baja a ${fe2(Math.max(0,t+res))} para cerrar en cero.`
+      :`Sobran ${fe2(res)}: van al overdraft N26.`;
+    const dt=p.debts.reduce((a,d)=>a+(+d.amt||0),0);
+    $('hkDebt').textContent=fe0(dt);$('hDebtTot').textContent=fe2(dt);
+  };
+  [['pNeto','neto'],['pT212','t212'],['pPareja','pareja'],['pOtros','otros']].forEach(([id,k])=>
+    $(id).addEventListener('input',e=>{p[k]=e.target.value===''?0:parseFloat(e.target.value);save();upd()}));
+  document.querySelectorAll('[data-debt]').forEach(inp=>inp.addEventListener('input',()=>{
+    const d=p.debts.find(x=>x.id===inp.dataset.debt);if(!d)return;
+    d.amt=inp.value===''?0:parseFloat(inp.value);save();
+    const m=DEBT_META[d.id];if(m)$('dtr_'+d.id).style.width=Math.min(100,(+d.amt||0)/m.max*100)+'%';
+    upd();
+  }));
+  $('hToSav').addEventListener('click',()=>{
+    const s=S.savings,ym=nowYM(),amt=+p.t212||0;
+    if(!(amt>0)){$('pT212').focus();return}
+    let r=s.rows.find(x=>x.month===ym);
+    if(r)r.dep=amt;
+    else{
+      s.nextId=s.nextId||Math.max(0,...s.rows.map(x=>x.id))+1;
+      s.rows.push({id:s.nextId++,month:ym,dep:amt,rate:null});
+      s.rows.sort((a,b)=>(a.month||'').localeCompare(b.month||''));
+    }
+    s.example=false;save();renderHoy();
+    toast({icon:'💰',cls:'bt',title:'Aporte anotado',msg:`${fe2(amt)} en ${ymName(ym)} · pestaña Ahorro.`});
+  });
+  upd();
+}
+
+function render2027(){
+  const sv=svNow(),ym=nowYM(),p=S.plan;
+  const proj=projT212(sv.bal,140,'2027-12');
+  const steps=[
+    ['2027-01','Enero','Overdraft N26 saldado','La nómina de diciembre, tras el 10 % y los fijos, liquida los 500 €.'],
+    ['2027-02','Febrero','Trading 212 ~387 € · fondo común ~2.000 €','Fondo común de pareja en TradeRepublic con los atrasos de la ayuda. Último mes con Adeslas. Recibos oct–dic de alquiler hasta el 26.'],
+    ['2027-03','Marzo','Gastos fijos bajan a '+fe2(sumG('2027-03')),'Sin Adeslas. Excedente para Rachel después del 10 %.'],
+    ['2027-07','Feb → Jul','Rachel saldada (1.000 €)','Con el excedente mensual. Si llega antes el primer retiro FTMO (~1.500 €): 1.000 € a Rachel y 500 € a N26.'],
+    ['2027-09','Jun → Sep','Noruega, verano: +7.000 € netos','2.000 € colchón · ~2.110 € liquidar N26 · ~1.000 € fondo común · 1.000 € mudanza · ~890 € resto. Año de limpieza total.'],
+    ['2028-02','Oct → Feb','Nueva base sin deudas','Oct 2027 a feb 2028. Sin N26 ni Adeslas. Mudanza recomendada en mar 2028, cuando termina la ayuda de alquiler.']];
+  const cur=steps.findIndex(s=>ym<=s[0]);
+  const stHtml=steps.map(([end,m,t,d],i)=>{const done=ym>end;
+    return`<div class="rm-step${done?' done':''}${i===cur?' now':''}"><div class="rm-step-m">${m}</div><div><div class="rm-step-t">${t}</div><div class="rm-step-d">${d}</div></div></div>`}).join('');
+  $('tabContent').innerHTML=`<div class="rm-wrap">
+    <div class="rm-head">
+      <div><h1>2027, el año de limpieza</h1><p>Overdraft en enero, Rachel antes del verano, Noruega cierra N26 y el fondo común. El ahorro sigue creciendo cada mes, despacio y sin tocarlo.</p></div>
+    </div>
+    <div class="sv-kpis">
+      <div class="sv-k"><span>Trading 212 en dic 2027</span><b class="rm-pos">${fe0(proj)}</b><em>Desde ${fe2(sv.bal)} + 140 €/mes al ${(sv.rate*100).toLocaleString('es-ES',{maximumFractionDigits:2})} % TAE</em></div>
+      <div class="sv-k"><span>Gastos fijos desde marzo</span><b>${fe2(sumG('2027-03'))}</b><em>Antes ${fe2(sumG('2027-02'))}</em></div>
+      <div class="sv-k"><span>Noruega 2027</span><b class="rm-acc">+7.000 €</b><em>Jun–sep · netos estimados</em></div>
+      <div class="sv-k"><span>Deudas hoy</span><b class="rm-neg">${fe0(p.debts.reduce((a,d)=>a+(+d.amt||0),0))}</b><em>Objetivo dic 2027: solo lo que quede de N26</em></div>
+    </div>
+    <div class="rm-grid">
+      <div class="panel"><div class="ph"><span class="ph-t">Hitos del año</span><span class="rm-tag">${ymName(ym)}</span></div><div class="pb rm-steps">${stHtml}</div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="panel"><div class="ph"><span class="ph-t">Algotrading</span><span class="rm-tag">Overhead 85 €/mes</span></div><div class="pb">
+          <div class="rm-row"><span>FTMO 100K · Fase 2</span><b>Automatizado</b></div>
+          <div class="rm-row"><span>Orion 25K · Fase 2</span><b>Automatizado</b></div>
+          <div class="rm-row"><span>Darwin Zero</span><b>Sin asignaciones · rating 75</b></div>
+          <div class="rm-row"><span>Axi Select</span><b class="rm-neg">Pausado</b></div>
+          <div class="rm-row"><span>Primer retiro FTMO (~1.500 €)</span><b>Rachel 1.000 · N26 500</b></div>
+          <p class="rm-note">Axi vuelve con 750 USD cuando el préstamo N26 baje de 1.500 € pendientes: la TAE del 14,25 % va primero. Darwin y VPS se pagan desde los fijos hasta el primer retiro.</p>
+        </div></div>
+        <div class="panel"><div class="ph"><span class="ph-t">Homologación fisio</span><span class="rm-tag">12–24 meses</span></div><div class="pb">
+          <div class="rm-row"><span>Tarifa hoy, sin homologar</span><b>8–12 €/h</b></div>
+          <div class="rm-row"><span>Tarifa homologado</span><b class="rm-pos">20–40 €/h</b></div>
+          <div class="rm-row"><span>Impacto mensual</span><b class="rm-pos">+500–1.500 €</b></div>
+          <p class="rm-note">El mayor multiplicador del plan: cambia el techo de ingresos.</p>
+        </div></div>
+        <div class="panel"><div class="ph"><span class="ph-t">Con el colchón de 2.000 €</span></div><div class="pb">
+          <div class="rm-row"><span>El 10 % pasa a MyInvestor</span><b>65 % indexado</b></div>
+          <div class="rm-row"><span></span><b>20 % BTC</b></div>
+          <div class="rm-row"><span>Oro táctico, solo con corrección ≥ 15 %</span><b>15 %</b></div>
+        </div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* Ahorro · hitos y renta */
+function hitosHtml(){
+  const sv=svNow(),c=svCompute(),maxInt=c.reduce((a,r)=>Math.max(a,r.int),0);
+  const real=S.plan.realInt.reduce((a,r)=>a+(+r.amt||0),0);
+  const H=[
+    {t:'Primer interés real',d:'Nov 2026 · con 27 € en Trading 212',p:real>0?1:0,v:fe2(real)+' cobrados'},
+    {t:'Primer 10 % de nómina',d:'190 € en la cuenta',p:sv.bal/190,v:fe2(sv.bal)+' de 190 €'},
+    {t:'Trading 212 ≥ 500 €',d:'Feb–mar 2027 con 140 €/mes',p:sv.bal/500,v:fe0(sv.bal)+' de 500 €'},
+    {t:'Primer mes con ≥ 10 € de interés',d:'Según la tabla de abajo',p:maxInt/10,v:'Máx. '+fe2(maxInt)+' en un mes'},
+    {t:'Colchón 2.000 €',d:'Después, el 10 % pasa a MyInvestor',p:sv.bal/2000,v:fe0(sv.bal)+' de 2.000 €'}];
+  return`<div class="panel" id="rmHitos"><div class="ph"><span class="ph-t">Hitos del ahorro</span><span class="rm-tag">Hoy ${fe2(sv.bal)} · ~${fe2(sv.day)}/día</span></div><div class="pb"><div class="rm-hitos">${
+    H.map((h,i)=>{const ok=h.p>=1;return`<div class="rm-hito${ok?' ok':''}"><small>Hito ${i+1}${ok?' ✓':''}</small><b>${h.t}</b><p>${h.d}</p><div class="rm-track"><i style="width:${Math.max(2,Math.min(100,h.p*100))}%"></i></div><p style="margin-top:6px">${h.v}</p></div>`}).join('')
+  }</div></div></div>`;
+}
+function rentaHtml(){
+  const L=S.plan.realInt,c=svCompute(),rows=S.savings.rows;
+  const years=[...new Set(['2026','2027',...L.map(r=>(r.month||'').slice(0,4)).filter(Boolean)])].sort();
+  const yc=years.map(y=>{
+    const real=L.filter(r=>(r.month||'').startsWith(y)).reduce((a,r)=>a+(+r.amt||0),0);
+    const est=rows.reduce((a,r,i)=>a+((r.month||'').startsWith(y)?c[i].int:0),0);
+    return`<div class="sv-k"><span>Ejercicio ${y} · renta en ${+y+1}</span><b class="int">${fe2(real)}</b><em>Real anotado · estimado por la tabla ${fe2(est)}</em></div>`}).join('');
+  const tr=L.map(r=>`<tr class="rm-ri" data-ri="${r.id}">
+    <td><input class="sv-in" type="month" data-rf="month" value="${esc(r.month)}" style="width:150px" aria-label="Mes"></td>
+    <td><input class="sv-in" type="number" step="0.01" min="0" data-rf="amt" value="${esc(r.amt)}" style="width:100px" aria-label="Interés cobrado"></td>
+    <td><input class="sv-in" type="text" data-rf="note" value="${esc(r.note)}" style="width:100%;min-width:220px" aria-label="Nota"></td>
+    <td><button class="hist-del" data-rdel="${r.id}" aria-label="Quitar">×</button></td></tr>`).join('');
+  return`<div class="panel"><div class="ph"><span class="ph-t">Intereses reales para la renta</span><button class="bp" id="riAdd">+ Anotar interés</button></div><div class="pb">
+    <div class="rm-years">${yc}</div>
+    <div class="hist-table-wrap"><table class="sv-table" style="min-width:560px"><thead><tr><th>Mes</th><th>Interés cobrado (€)</th><th>Nota</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>
+    <p class="rm-note">Anota lo que Trading 212 paga de verdad cada mes. Los intereses de una cuenta remunerada son rendimiento del capital mobiliario (casilla 0027), base del ahorro: 19 % hasta 6.000 €. Trading 212 emite el certificado fiscal en enero; compáralo con el total del año.</p>
+  </div></div>`;
+}
+function wireRenta(){
+  const L=S.plan.realInt;
+  document.querySelectorAll('[data-rf]').forEach(inp=>inp.addEventListener('change',()=>{
+    const r=L.find(x=>x.id==inp.closest('tr').dataset.ri);if(!r)return;
+    const f=inp.dataset.rf;r[f]=f==='amt'?(parseFloat(inp.value)||0):inp.value;
+    save();renderSavings();
+  }));
+  document.querySelectorAll('[data-rdel]').forEach(b=>b.addEventListener('click',()=>{
+    S.plan.realInt=L.filter(x=>x.id!=b.dataset.rdel);save();renderSavings();
+  }));
+  $('riAdd').addEventListener('click',()=>{
+    L.push({id:S.plan.nextId++,month:nowYM(),amt:0,note:''});save();renderSavings();
+  });
 }
 
 /* ═══ DATOS DE PRECIO ═══ */
@@ -1383,6 +1690,8 @@ function renderAll(){
   renderBar();
   const tab=at();
   if(S.active===SAV_ID)renderSavings();
+  else if(S.active===HOY_ID)renderHoy();
+  else if(S.active===Y27_ID)render2027();
   else if(tab.id===HIST_ID||tab.type==='history')renderHistory();
   else renderAsset(tab);
   updNotif();
@@ -1391,7 +1700,7 @@ function renderAll(){
 /* ═══ INIT ═══ */
 // ensure history "tab" in active list (virtual, not stored in tabs array)
 if(!S.tabs.length)S.tabs.push(mkTab('t212'));
-if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&S.active!==HIST_ID&&S.active!==SAV_ID))S.active=S.tabs[0].id;
+if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&!FIXED_IDS.includes(S.active)))S.active=S.tabs[0].id;
 if(S.cfg.pk&&window.emailjs){try{emailjs.init(S.cfg.pk);ejOk=true}catch{}}
 // default BTC for first tab if empty
 const ft=S.tabs[0];
@@ -1408,7 +1717,7 @@ function ghReq(c,method,body){
 }
 function backupMd(){
   const F='\x60\x60\x60',L=[];
-  const data={tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio};
+  const data={tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio,plan:S.plan};
   L.push('# SwingCalc Pro · copia de seguridad','','Generada: '+new Date().toLocaleString('es-ES'),'','## Posiciones','');
   S.tabs.filter(t=>t.type==='asset').forEach(t=>{
     const a=t.asset,{cost,units,avg}=calc(t);
@@ -1431,6 +1740,11 @@ function backupMd(){
   L.push('','## Ahorro','','TAE: '+S.savings.rate+'% · Saldo inicial: '+fe(S.savings.opening),'');
   const sc=svCompute();
   if(S.savings.rows.length){L.push('| Mes | Ahorro | Interés del mes | Interés acumulado | Saldo final |','|---|---|---|---|---|');S.savings.rows.forEach((r,i)=>L.push('| '+r.month+' | '+fe(sc[i].dep)+' | '+fe(sc[i].int)+' | '+fe(sc[i].cum)+' | '+fe(sc[i].bal)+' |'))}
+  const pl=S.plan;
+  L.push('','## Plan · Hoy','','Nómina neta: '+fe(pl.neto)+' · Trading 212: '+fe(pl.t212)+' · Pareja: '+fe(pl.pareja)+' · Otros: '+fe(pl.otros),'');
+  pl.debts.forEach(d=>L.push('- '+(DEBT_META[d.id]?DEBT_META[d.id].label:d.id)+': '+fe(+d.amt||0)));
+  L.push('','## Intereses reales (renta)','');
+  pl.realInt.forEach(r=>L.push('- '+r.month+': '+fe(+r.amt||0)+(r.note?' · '+r.note:'')));
   L.push('','## Datos para restaurar','','No edites este bloque: la app lo usa para recuperar todo.','',F+'json',JSON.stringify({v:1,ts:Date.now(),data},null,1),F,'');
   return L.join('\n');
 }
@@ -1441,9 +1755,9 @@ function parseBackup(md){
   return o&&o.data?o:null;
 }
 function applyData(d){
-  S={tabs:d.tabs||[],active:d.active||null,cfg:d.cfg||{email:'',pk:'',svc:'',tpl:''},history:d.history||{trades:[],nextId:1},portfolio:d.portfolio||{items:[],nextId:1},savings:d.savings||S.savings};
+  S={tabs:d.tabs||[],active:d.active||null,cfg:d.cfg||{email:'',pk:'',svc:'',tpl:''},history:d.history||{trades:[],nextId:1},portfolio:d.portfolio||{items:[],nextId:1},savings:d.savings||S.savings,plan:d.plan||S.plan||PLAN_DEF()};
   if(!S.tabs.length)S.tabs.push(mkTab('t212'));
-  if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&S.active!==HIST_ID&&S.active!==SAV_ID))S.active=S.tabs[0].id;
+  if(!S.active||(!S.tabs.find(t=>t.id===S.active)&&!FIXED_IDS.includes(S.active)))S.active=S.tabs[0].id;
   save();renderAll();startPoll();
 }
 function updGhStatus(err){
