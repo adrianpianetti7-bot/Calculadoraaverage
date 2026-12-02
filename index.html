@@ -1148,7 +1148,6 @@ function svFill(){
   let run=parseFloat(s.opening)||0;const totals=c.map(r=>run+=r.dep);
   $('svCh1').innerHTML=svChart('bar',totals,labs,v=>Math.round(v).toLocaleString('es-ES')+' €','Total ahorrado acumulado al final de cada mes');
   $('svCh2').innerHTML=svChart('line',c.map(r=>r.cum),labs,fe,'Interés acumulado mes a mes');
-  const h=$('rmHitos');if(h)h.outerHTML=hitosHtml();
 }
 function renderSavings(){
   const s=S.savings;
@@ -1159,7 +1158,6 @@ function renderSavings(){
     <td class="sv-n" data-c="open"></td><td class="sv-n sv-int" data-c="int"></td><td class="sv-n sv-int" data-c="cum"></td><td class="sv-n" data-c="bal"></td>
     <td><button class="hist-del" data-del="${r.id}" aria-label="Quitar mes">×</button></td></tr>`).join('');
   $('tabContent').innerHTML=`<div class="sv-wrap">
-    ${hitosHtml()}
     <div class="panel">
       <div class="ph"><span class="ph-t">💰 Ahorro e interés compuesto</span></div>
       <div class="pb">
@@ -1188,7 +1186,6 @@ function renderSavings(){
         <tfoot><tr><td>Total</td><td class="sv-n" id="svFD" style="text-align:left"></td><td></td><td></td><td></td><td class="sv-n sv-int" id="svFI"></td><td class="sv-n" id="svFB"></td><td></td></tr></tfoot>
       </table></div></div>
     </div>
-    ${rentaHtml()}
   </div>`;
   const upd=()=>{save();svFill()};
   $('svRate').addEventListener('input',e=>{s.rate=parseFloat(e.target.value)||0;s.example=false;upd();
@@ -1210,7 +1207,6 @@ function renderSavings(){
     s.rows.push({id:s.nextId++,month:svNext(l&&l.month),dep:l?l.dep:0,rate:null});
     s.example=false;save();renderSavings();
   });
-  wireRenta();
   svFill();
 }
 
@@ -1432,7 +1428,10 @@ function renderHoy(){
         <div class="rm-step"><div class="rm-step-m">Ayuda</div><div><div class="rm-step-t">Alquiler jóvenes · 250 €/mes hasta feb 2028</div><div class="rm-step-d">100 % al fondo de emergencias de pareja: ~2.000 € en feb 2027, 6.000 € en total. Ligada a este piso: mudarse en mar 2028.</div></div></div>
       </div></div>
     </div>
+    ${hitosHtml()}
+    ${rentaHtml()}
   </div>`;
+  wireRenta();
   const upd=()=>{
     const neto=+p.neto||0,t=+p.t212||0,pa=+p.pareja||0,ot=+p.otros||0,res=neto-t-fijos-pa-ot;
     $('hkNeto').textContent=fe2(neto);
@@ -1559,13 +1558,13 @@ function wireRenta(){
   document.querySelectorAll('[data-rf]').forEach(inp=>inp.addEventListener('change',()=>{
     const r=L.find(x=>x.id==inp.closest('tr').dataset.ri);if(!r)return;
     const f=inp.dataset.rf;r[f]=f==='amt'?(parseFloat(inp.value)||0):inp.value;
-    save();renderSavings();
+    save();renderAll();
   }));
   document.querySelectorAll('[data-rdel]').forEach(b=>b.addEventListener('click',()=>{
-    S.plan.realInt=L.filter(x=>x.id!=b.dataset.rdel);save();renderSavings();
+    S.plan.realInt=L.filter(x=>x.id!=b.dataset.rdel);save();renderAll();
   }));
   $('riAdd').addEventListener('click',()=>{
-    L.push({id:S.plan.nextId++,month:nowYM(),amt:0,note:''});save();renderSavings();
+    L.push({id:S.plan.nextId++,month:nowYM(),amt:0,note:''});save();renderAll();
   });
 }
 
