@@ -1395,8 +1395,20 @@ function projT212(fromBal,monthly,toYM){
   return bal;
 }
 
+function prevYM(ym){let[y,m]=ym.split('-').map(Number);m--;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')}
+// nomina neta de un mes: la anotada ese mes, o la del ultimo mes anotado
+function netoOf(ym){
+  const p=S.plan,b=p.netoByMonth||{};
+  if(b[ym]!=null)return b[ym];
+  const prev=Object.keys(b).filter(k=>k<ym).sort().pop();
+  return prev?b[prev]:p.neto;
+}
 function renderHoy(){
   const p=S.plan,ym=nowYM(),g=gastosMes(ym),fijos=sumG(ym),sv=svNow();
+  if(!p.netoByMonth)p.netoByMonth={};
+  if(!Object.keys(p.netoByMonth).length&&p.neto!=null)p.netoByMonth[ym]=+p.neto;   // la nomina que ya tenias queda como la de este mes
+  const pym=prevYM(ym),pNet=(p.netoByMonth[pym]!=null)?p.netoByMonth[pym]:null;
+  const mShort=ymName(ym).replace(/ de \d{4}$/,'');
   const gRows=GASTOS.map(x=>{const on=!x[2]||ym<=x[2];
     const tag=x[2]&&x[2]<'2031'?` <span class="rm-tag">hasta ${ymName(x[2]).replace(' de ',' ')}</span>`:'';
     return`<div class="rm-row${on?'':' off'}"><span>${x[0]}${tag}</span><b>${fe2(x[1])}</b></div>`}).join('');
@@ -1410,7 +1422,7 @@ function renderHoy(){
       <div class="rm-quote">“Maturity is the ability to reject good alternatives in order to pursue better ones.” Ray Dalio</div>
     </div>
     <div class="sv-kpis">
-      <div class="sv-k"><span>Nómina neta</span><b id="hkNeto"></b><em>Nov 2026 · base + incentivos + prorrata</em></div>
+      <div class="sv-k"><span>Nómina neta</span><b id="hkNeto"></b><em id="hkNetoSub"></em></div>
       <div class="sv-k"><span>Gastos fijos del mes</span><b class="rm-neg">${fe2(fijos)}</b><em>${sumG('2027-03')<fijos?'Desde marzo: '+fe2(sumG('2027-03')):g.length+' conceptos'}</em></div>
       <div class="sv-k"><span>Trading 212 hoy</span><b class="rm-pos">${fe2(sv.bal)}</b><em>~${fe2(sv.week)} de interés por semana</em></div>
       <div class="sv-k"><span>Deudas pendientes</span><b class="rm-neg" id="hkDebt"></b><em>Overdraft, Rachel y préstamo N26</em></div>
@@ -1418,7 +1430,7 @@ function renderHoy(){
     <div class="rm-grid"><div class="rm-col">
       <div class="panel"><div class="ph"><span class="ph-t">Reparto de la nómina</span><span class="rm-tag" id="hTen"></span></div><div class="pb">
         <div class="rm-form">
-          <label class="sv-f"><span class="rm-sub">Nómina neta (€)</span><input class="sv-in" id="pNeto" type="number" step="0.01" min="0" value="${p.neto}"></label>
+          <label class="sv-f"><span class="rm-sub">Nómina neta de ${mShort} (€)</span><input class="sv-in" id="pNeto" type="number" step="0.01" min="0" value="${netoOf(ym)}"></label>
           <label class="sv-f"><span class="rm-sub">1° Trading 212 (€)</span><input class="sv-in" id="pT212" type="number" step="0.01" min="0" value="${p.t212}"></label>
           <label class="sv-f"><span class="rm-sub">Deuda pareja (€)</span><input class="sv-in" id="pPareja" type="number" step="0.01" min="0" value="${p.pareja}"></label>
           <label class="sv-f"><span class="rm-sub">Otros pagos (€)</span><input class="sv-in" id="pOtros" type="number" step="0.01" min="0" value="${p.otros}"></label>
@@ -1448,8 +1460,9 @@ function renderHoy(){
     </div>
   </div>`;
   const upd=()=>{
-    const neto=+p.neto||0,t=+p.t212||0,pa=+p.pareja||0,ot=+p.otros||0,res=neto-t-fijos-pa-ot;
+    const neto=+netoOf(ym)||0,t=+p.t212||0,pa=+p.pareja||0,ot=+p.otros||0,res=neto-t-fijos-pa-ot;
     $('hkNeto').textContent=fe2(neto);
+    $('hkNetoSub').textContent=ymName(ym)+(pNet!=null?' · '+ymName(pym).replace(/ de \d{4}$/,'')+': '+fe2(pNet):'');
     $('hTen').textContent='10 % = '+fe2(neto*.1);
     const seg=[['Trading 212',t,'var(--ac)'],['Gastos fijos',fijos,'var(--muted)'],['Pareja',pa,'var(--hist)'],['Otros',ot,'var(--ext)'],['Libre',Math.max(0,res),'var(--rm)']].filter(x=>x[1]>0);
     const tot=seg.reduce((a,x)=>a+x[1],0)||1;
@@ -1462,7 +1475,8 @@ function renderHoy(){
     const dt=p.debts.reduce((a,d)=>a+(+d.amt||0),0);
     $('hkDebt').textContent=fe0(dt);$('hDebtTot').textContent=fe2(dt);
   };
-  [['pNeto','neto'],['pT212','t212'],['pPareja','pareja'],['pOtros','otros']].forEach(([id,k])=>
+  $('pNeto').addEventListener('input',e=>{const v=e.target.value===''?0:parseFloat(e.target.value);p.netoByMonth[ym]=v;p.neto=v;save();upd()});
+  [['pT212','t212'],['pPareja','pareja'],['pOtros','otros']].forEach(([id,k])=>
     $(id).addEventListener('input',e=>{p[k]=e.target.value===''?0:parseFloat(e.target.value);save();upd()}));
   document.querySelectorAll('[data-debt]').forEach(inp=>inp.addEventListener('input',()=>{
     const d=p.debts.find(x=>x.id===inp.dataset.debt);if(!d)return;
