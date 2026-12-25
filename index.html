@@ -1508,6 +1508,7 @@ function render2027(){
     <div class="sv-kpis">
       <div class="sv-k"><span>Trading 212 en dic 2027</span><b class="rm-pos">${fe0(proj)}</b><em>Desde ${fe2(sv.bal)} + 140 €/mes al ${(sv.rate*100).toLocaleString('es-ES',{maximumFractionDigits:2})} % TAE</em></div>
       <div class="sv-k"><span>Gastos fijos desde abril</span><b>${fe2(sumG('2027-04'))}</b><em>Sin Adeslas ni overdraft · hoy ${fe2(sumG('2027-02'))}</em></div>
+      <div class="sv-k"><span>Fondo común con Ampi</span><b class="rm-pos">+1.250 €</b><em>Ya ahorrados · objetivo ~2.000 € en feb 2027</em></div>
       <div class="sv-k"><span>Noruega 2027</span><b class="rm-acc">+7.000 €</b><em>Jun–sep · netos estimados</em></div>
       <div class="sv-k"><span>Deudas hoy</span><b class="rm-neg">${fe0(p.debts.reduce((a,d)=>a+(+d.amt||0),0))}</b><em>Objetivo dic 2027: solo lo que quede de N26</em></div>
     </div>
