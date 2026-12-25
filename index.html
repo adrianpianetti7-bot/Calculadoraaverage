@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>SwingCalc Pro</title>
+<title>Econom Numbers</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -462,7 +462,7 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 <div class="toast-wrap" id="tw"></div>
 
 <div class="topbar">
-  <div class="logo">Swing<em>Calc</em></div>
+  <div class="logo">Econom <em>Numbers</em></div>
   <div class="tab-bar" id="tabBar"></div>
   <div class="tb-actions">
     <a href="https://es.tradingview.com/chart/wB9lfv80/" target="_blank" rel="noopener" title="Abrir TradingView" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;padding:5px 10px;border-radius:6px;border:1px solid #2962ff;color:#2962ff;font-size:11px;font-weight:700;letter-spacing:.5px;white-space:nowrap">
@@ -1998,7 +1998,7 @@ function ghReq(c,method,body){
 function backupMd(){
   const F='\x60\x60\x60',L=[];
   const data={tabs:S.tabs,active:S.active,cfg:S.cfg,history:S.history,savings:S.savings,portfolio:S.portfolio,plan:S.plan,castle:S.castle};
-  L.push('# SwingCalc Pro · copia de seguridad','','Generada: '+new Date().toLocaleString('es-ES'),'','## Posiciones','');
+  L.push('# Econom Numbers · copia de seguridad','','Generada: '+new Date().toLocaleString('es-ES'),'','## Posiciones','');
   S.tabs.filter(t=>t.type==='asset').forEach(t=>{
     const a=t.asset,{cost,units,avg}=calc(t);
     L.push('### '+(a?a.symbol:'Sin activo')+(a&&a.name?' · '+a.name:'')+(t.broker!=='t212'?' ('+t.broker.toUpperCase()+')':''),'');
@@ -2055,7 +2055,7 @@ async function ghBackup(manual){
     const g=await ghReq(c,'GET');
     if(g.ok)sha=(await g.json()).sha;
     else if(g.status!==404)throw new Error(g.status===401?'Token no válido o caducado':'GitHub respondió '+g.status);
-    const p=await ghReq(c,'PUT',{message:'Copia SwingCalc '+new Date().toISOString().slice(0,10),content:b64(backupMd()),sha});
+    const p=await ghReq(c,'PUT',{message:'Copia Econom Numbers '+new Date().toISOString().slice(0,10),content:b64(backupMd()),sha});
     if(!p.ok){const j=await p.json().catch(()=>({}));throw new Error(p.status===404?'No encuentro el repositorio o el token no tiene acceso':(j.message||'GitHub respondió '+p.status))}
     const c2=ghCfg();c2.last=Date.now();ghSave(c2);updGhStatus();
     if(manual)toast({icon:'☁️',cls:'bt',title:'Copia guardada',msg:'Tus datos están en '+c.repo+'/'+c.path});
@@ -2079,7 +2079,7 @@ async function ghRestore(silent){
 function ghAuto(){const c=ghCfg();if(!c.token||ghBlock)return;if(Date.now()-(c.last||0)>=864e5)ghBackup(false)}
 function showGhBanner(err){
   const b=$('ghBanner'),c=ghCfg();
-  b.innerHTML='<div class="gh-t">¿Ya usabas SwingCalc en este navegador? Recupera tu última copia de GitHub.</div>'+(err?'<div class="gh-err"></div>':'')+'<div class="row"><input class="af-in" id="gbTok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off"><input class="af-in" id="gbRepo" type="text" placeholder="usuario/repositorio" autocomplete="off"></div><div class="row"><button class="bp" id="gbGo">Restaurar copia</button><button class="bs" id="gbNew">Empezar de cero</button></div>';
+  b.innerHTML='<div class="gh-t">¿Ya usabas Econom Numbers en este navegador? Recupera tu última copia de GitHub.</div>'+(err?'<div class="gh-err"></div>':'')+'<div class="row"><input class="af-in" id="gbTok" type="password" placeholder="Token de GitHub (github_pat_…)" autocomplete="off"><input class="af-in" id="gbRepo" type="text" placeholder="usuario/repositorio" autocomplete="off"></div><div class="row"><button class="bp" id="gbGo">Restaurar copia</button><button class="bs" id="gbNew">Empezar de cero</button></div>';
   if(err)b.querySelector('.gh-err').textContent=err;
   $('gbTok').value=c.token||'';$('gbRepo').value=c.repo||'';
   b.hidden=false;
