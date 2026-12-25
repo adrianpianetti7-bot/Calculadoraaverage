@@ -1448,9 +1448,7 @@ function renderHoy(){
       </div></div>
     </div>
     ${hitosHtml()}
-    ${rentaHtml()}
   </div>`;
-  wireRenta();
   const upd=()=>{
     const neto=+p.neto||0,t=+p.t212||0,pa=+p.pareja||0,ot=+p.otros||0,res=neto-t-fijos-pa-ot;
     $('hkNeto').textContent=fe2(neto);
