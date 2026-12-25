@@ -627,7 +627,7 @@ function at(){return S.tabs.find(t=>t.id===S.active)||{type:'history'}}
 function renderBar(){
   const bar=$('tabBar');bar.innerHTML='';
   // roadmap tabs (fijas, al principio)
-  [[HOY_ID,'Hoy','rm-tab'],[Y27_ID,'2027','rm-tab']].forEach(([id,l,cl])=>{
+  [[HOY_ID,'Hoy · 2027','rm-tab']].forEach(([id,l,cl])=>{
     const d=document.createElement('div');
     d.className='tab-item '+cl+(S.active===id?' active':'');
     d.textContent=l;
@@ -1378,8 +1378,8 @@ const sumG=ym=>gastosMes(ym).reduce((a,g)=>a+g[1],0);
 const DEBT_META={
   od:{label:'Overdraft N26',sub:'Prioridad 1 · saldarlo entre enero y marzo 2027 · ~5 €/mes de intereses mientras tanto',max:500},
   rachel:{label:'Rachel',sub:'Prioridad 2 · con el excedente desde abril, o de golpe con el primer retiro FTMO',max:1000},
-  comun:{label:'Fondo común (deuda con pareja)',sub:'Prioridad 3 · tras Rachel, con excedente y Noruega 2027',max:2000},
-  n26:{label:'Préstamo N26 · TAE 14,25 %',sub:'75,76 €/mes hasta feb 2031 · adelantar con FTMO o Noruega',max:3300}};
+  comun:{label:'Fondo común (deuda con pareja)',sub:'Prioridad 3 · tras Rachel, con el excedente',max:2000},
+  n26:{label:'Préstamo N26 · TAE 14,25 %',sub:'75,76 €/mes hasta feb 2031 · adelantar con FTMO',max:3300}};
 
 // saldo de Trading 212 según la pestaña Ahorro, a día de hoy
 function svNow(){
@@ -1432,19 +1432,18 @@ function renderHoy(){
           <span class="rm-sub">Escribe el aporte de Trading 212 en la fila de ${ymName(ym)}.</span>
         </div>
       </div></div>
-      <div class="panel"><div class="ph"><span class="ph-t">Deudas activas</span><span class="rm-tag">Edita lo pendiente</span></div><div class="pb">${debts}
+      <div class="panel" id="pDeudas"><div class="ph"><span class="ph-t">Deudas activas</span><span class="rm-tag">Edita lo pendiente</span></div><div class="pb">${debts}
         <div class="rm-row tot"><span>Total pendiente</span><b id="hDebtTot"></b></div></div></div>
       </div><div class="rm-col">
-      <div class="panel"><div class="ph"><span class="ph-t">Gastos fijos</span><span class="rm-tag">${fe2(fijos)}</span></div><div class="pb">
+      <div class="panel" id="pGastos"><div class="ph"><span class="ph-t">Gastos fijos</span><span class="rm-tag">${fe2(fijos)}</span></div><div class="pb">
         ${gRows}
         <div class="rm-row tot"><span>Total ${ymName(ym)}</span><b>${fe2(fijos)}</b></div>
         <p class="rm-note">Desde marzo 2027, sin Adeslas: <b>${fe2(sumG('2027-03'))}</b>. Con el overdraft saldado (abril): <b>${fe2(sumG('2027-04'))}</b>. Cuando termine el préstamo N26 (feb 2031): <b>${fe2(sumG('2031-03'))}</b>. Gym y pádel se quedan: son salud.</p>
       </div></div>
-      <div class="panel"><div class="ph"><span class="ph-t">Próximos pasos</span></div><div class="pb rm-steps">
+      <div class="panel" id="pPasos"><div class="ph"><span class="ph-t">Próximos pasos</span></div><div class="pb rm-steps">
         <div class="rm-step done"><div class="rm-step-m">1 dic</div><div><div class="rm-step-t">Nómina de noviembre repartida</div><div class="rm-step-d">163 € a Trading 212 y deuda con tu pareja en cero. Diciembre cierra en +0,35 € con la comida en 240 €.</div></div></div>
         <div class="rm-step"><div class="rm-step-m">Ene → Mar</div><div><div class="rm-step-t">Saldar el overdraft N26</div><div class="rm-step-d">Los 500 € con el excedente de cada mes, después del 10 % y los fijos. Hasta entonces, ~5 €/mes de intereses (ya sumados en los fijos).</div></div></div>
         <div class="rm-step"><div class="rm-step-m">26 feb</div><div><div class="rm-step-t">Recibos de alquiler oct–dic 2026</div><div class="rm-step-d">Subirlos en habitatge.gencat.cat para cobrar la ayuda (250 €/mes, a nombre de Amparo).</div></div></div>
-        <div class="rm-step"><div class="rm-step-m">Ayuda</div><div><div class="rm-step-t">Alquiler jóvenes · 250 €/mes hasta feb 2028</div><div class="rm-step-d">100 % al fondo de emergencias de pareja: ~2.000 € en feb 2027, 6.000 € en total. Ligada a este piso: mudarse en mar 2028.</div></div></div>
       </div></div>
     </div>
     ${hitosHtml()}
@@ -1482,7 +1481,7 @@ function renderHoy(){
       s.rows.push({id:s.nextId++,month:ym,dep:amt,rate:null});
       s.rows.sort((a,b)=>(a.month||'').localeCompare(b.month||''));
     }
-    s.example=false;save();renderHoy();
+    s.example=false;save();renderAll();
     toast({icon:'💰',cls:'bt',title:'Aporte anotado',msg:`${fe2(amt)} en ${ymName(ym)} · pestaña Ahorro.`});
   });
   upd();
@@ -1493,27 +1492,25 @@ function render2027(){
   const proj=projT212(sv.bal,140,'2027-12');
   const steps=[
     ['2027-03','Ene → Mar','Overdraft N26 saldado','Los 500 € con los excedentes de enero a marzo. Mientras tanto, ~5 €/mes de intereses; al saldarlo, desaparecen.'],
-    ['2027-02','Febrero','Trading 212 ~387 € · fondo común ~2.000 €','Fondo común de pareja en TradeRepublic con los atrasos de la ayuda. Último mes con Adeslas. Recibos oct–dic de alquiler hasta el 26.'],
+    ['2027-02','Febrero','Trading 212 ~387 €','Fondo común de pareja en TradeRepublic con los atrasos de la ayuda. Último mes con Adeslas. Recibos oct–dic de alquiler hasta el 26.'],
     ['2027-03','Marzo','Gastos fijos bajan a '+fe2(sumG('2027-03')),'Sin Adeslas. El excedente termina de cerrar el overdraft; desde abril va a Rachel.'],
     ['2027-07','Abr → Jul','Rachel saldada (1.000 €)','Con el excedente mensual desde abril. Si llega antes el primer retiro FTMO (~1.500 €): 1.000 € a Rachel y 500 € a N26.'],
-    ['2027-09','Jun → Sep','Noruega, verano: +7.000 € netos','2.000 € colchón · ~2.110 € liquidar N26 · 1.000 € mudanza · ~1.890 € resto (el fondo común ya está saldado). Año de limpieza total.'],
-    ['2028-02','Oct → Feb','Nueva base sin deudas','Oct 2027 a feb 2028. Sin N26 ni Adeslas. Mudanza recomendada en mar 2028, cuando termina la ayuda de alquiler.']];
+    ['2028-02','Oct → Feb','Nueva base sin deudas','Oct 2027 a feb 2028. Sin overdraft, Rachel ni Adeslas. Mudanza recomendada en mar 2028, cuando termina la ayuda de alquiler.']];
   const cur=steps.findIndex(s=>ym<=s[0]);
   const stHtml=steps.map(([end,m,t,d],i)=>{const done=ym>end;
     return`<div class="rm-step${done?' done':''}${i===cur?' now':''}"><div class="rm-step-m">${m}</div><div><div class="rm-step-t">${t}</div><div class="rm-step-d">${d}</div></div></div>`}).join('');
   $('tabContent').innerHTML=`<div class="rm-wrap">
     <div class="rm-head">
-      <div><h1>2027, el año de limpieza</h1><p>Overdraft antes de abril, Rachel antes del verano, Noruega cierra el préstamo N26. El ahorro sigue creciendo cada mes, despacio y sin tocarlo.</p></div>
+      <div><h1>2027, el año de limpieza</h1><p>Overdraft antes de abril, Rachel antes del verano. El ahorro sigue creciendo cada mes, despacio y sin tocarlo.</p></div>
     </div>
     <div class="sv-kpis">
       <div class="sv-k"><span>Trading 212 en dic 2027</span><b class="rm-pos">${fe0(proj)}</b><em>Desde ${fe2(sv.bal)} + 140 €/mes al ${(sv.rate*100).toLocaleString('es-ES',{maximumFractionDigits:2})} % TAE</em></div>
       <div class="sv-k"><span>Gastos fijos desde abril</span><b>${fe2(sumG('2027-04'))}</b><em>Sin Adeslas ni overdraft · hoy ${fe2(sumG('2027-02'))}</em></div>
-      <div class="sv-k"><span>Fondo común con Ampi</span><b class="rm-pos">+1.250 €</b><em>Ya ahorrados · objetivo ~2.000 € en feb 2027</em></div>
-      <div class="sv-k"><span>Noruega 2027</span><b class="rm-acc">+7.000 €</b><em>Jun–sep · netos estimados</em></div>
+      <div class="sv-k"><span>Fondo común con Ampi</span><b class="rm-pos">+1.250 €</b><em>Ya ahorrados</em></div>
       <div class="sv-k"><span>Deudas hoy</span><b class="rm-neg">${fe0(p.debts.reduce((a,d)=>a+(+d.amt||0),0))}</b><em>Objetivo dic 2027: solo lo que quede de N26</em></div>
     </div>
     <div class="rm-grid">
-      <div class="panel"><div class="ph"><span class="ph-t">Hitos del año</span><span class="rm-tag">${ymName(ym)}</span></div><div class="pb rm-steps">${stHtml}</div></div>
+      <div class="panel" id="p27Steps"><div class="ph"><span class="ph-t">Hitos del año</span><span class="rm-tag">${ymName(ym)}</span></div><div class="pb rm-steps">${stHtml}</div></div>
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
         <div class="panel"><div class="ph"><span class="ph-t">Algotrading</span><span class="rm-tag">Overhead 85 €/mes</span></div><div class="pb">
           <div class="rm-row"><span>FTMO 100K · Fase 2</span><b>Automatizado</b></div>
@@ -1537,6 +1534,34 @@ function render2027(){
       </div>
     </div>
   </div>`;
+}
+
+/* ═══ HOY · 2027 (fusion de las dos pestañas) ═══ */
+function renderPlan(){
+  // 1) datos de 2027: cifras de arriba e hitos del año
+  render2027();
+  const t=$('tabContent');
+  const k27=[...t.querySelectorAll('.sv-kpis .sv-k')];
+  const keep=k27.filter(e=>/Trading 212 en dic 2027|Fondo común con Ampi/.test(e.textContent)).map(e=>e.outerHTML).join('');
+  const steps27=$('p27Steps').querySelector('.rm-steps').innerHTML;
+  // 2) pestaña Hoy completa (con sus controles)
+  renderHoy();
+  t.querySelector('.rm-head h1').textContent=ymName(nowYM())+' · camino a 2027';
+  t.querySelector('.rm-head p').textContent='Este mes: primero el 10 % a Trading 212, después las obligaciones. Debajo, la hoja de ruta hasta la base sin deudas de 2028.';
+  t.querySelector('.sv-kpis').insertAdjacentHTML('beforeend',keep);
+  // 3) hoja de ruta: proximos pasos de Hoy + hitos de 2027
+  const pp=$('pPasos');
+  pp.querySelector('.ph-t').textContent='Hoja de ruta · hoy → 2028';
+  const st=pp.querySelector('.rm-steps');
+  [...st.children].forEach(c=>{if(/Saldar el overdraft/.test(c.textContent))c.remove()});
+  st.insertAdjacentHTML('beforeend',steps27);
+  // 4) columnas equilibradas: izquierda reparto, gastos e hitos; derecha deudas y hoja de ruta
+  const cols=t.querySelectorAll('.rm-col');
+  if(cols.length===2){
+    cols[0].appendChild($('pGastos'));
+    const hit=$('rmHitos');if(hit)cols[0].appendChild(hit);
+    cols[1].insertBefore($('pDeudas'),pp);
+  }
 }
 
 /* Ahorro · hitos y renta */
@@ -1945,8 +1970,7 @@ function renderAll(){
   $('tabContent').hidden=isAlgo;$('algoWrap').hidden=!isAlgo;
   if(isAlgo)renderAlgo();
   else if(S.active===SAV_ID)renderSavings();
-  else if(S.active===HOY_ID)renderHoy();
-  else if(S.active===Y27_ID)render2027();
+  else if(S.active===HOY_ID||S.active===Y27_ID)renderPlan();
   else if(S.active===CS_ID)renderCastillo();
   else if(tab.id===HIST_ID||tab.type==='history')renderHistory();
   else renderAsset(tab);
