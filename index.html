@@ -333,6 +333,13 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .ejinfo{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:12px;color:var(--dim);line-height:1.6;margin-bottom:12px}
 .ejinfo code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:11px;color:var(--fg)}
 /* ROADMAP · Hoy y 2027 */
+.tab-item.algo-tab{border-color:#3d6bff;background:rgba(61,107,255,.1);font-weight:600}
+.tab-item.algo-tab.active{border-color:#3d6bff;background:rgba(61,107,255,.2)}
+#algoWrap{display:flex;flex-direction:column;gap:6px;margin-bottom:-36px}
+#algoWrap[hidden]{display:none}
+#algoFrame{width:100%;flex:1;min-height:520px;border:1px solid var(--bd);border-radius:12px;background:#0a0d18}
+.algo-bar{display:flex;justify-content:flex-end;font-size:12px}
+.algo-bar a{color:var(--muted);text-decoration:none}.algo-bar a:hover{color:var(--fg)}
 .tab-item.rm-tab{border-color:var(--rm);background:var(--rm-d);font-weight:600}
 .tab-item.rm-tab.active{border-color:var(--rm);background:color-mix(in srgb,var(--rm) 16%,var(--sf))}
 .tab-sep{width:1px;height:20px;background:var(--bd);flex-shrink:0;margin:0 4px}
@@ -481,6 +488,10 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 </div>
 <div class="gh-banner" id="ghBanner" hidden></div>
 <div id="tabContent"></div>
+<div id="algoWrap" hidden>
+  <div class="algo-bar"><a href="https://adrianpianetti7-bot.github.io/mt-monitor/" target="_blank" rel="noopener">Abrir MT Monitor en una pestaña nueva ↗</a></div>
+  <iframe id="algoFrame" title="MT Monitor – AlgoTrading" loading="lazy" referrerpolicy="no-referrer"></iframe>
+</div>
 
 
 <div class="moverlay" id="settModal" hidden>
@@ -591,7 +602,9 @@ const HIST_ID = 'history';
 const SAV_ID = 'ahorro';
 const HOY_ID = 'hoy', Y27_ID = 'y2027';
 const CS_ID = 'castillo';
-const FIXED_IDS = [HIST_ID, SAV_ID, HOY_ID, Y27_ID, CS_ID];
+const ALGO_ID = 'algo';
+const ALGO_URL = 'https://adrianpianetti7-bot.github.io/mt-monitor/?embed=1';
+const FIXED_IDS = [HIST_ID, SAV_ID, HOY_ID, Y27_ID, CS_ID, ALGO_ID];
 function mkTab(broker='t212'){return{id:uid(),type:'asset',broker,asset:null,entries:[],eid:1,sell:'',alerts:[],aid:1,atype:'price-above',aeml:false}}
 
 function addTab(broker='t212'){const t=mkTab(broker);S.tabs.push(t);S.active=t.id;S.lastAsset=t.id;save();renderAll()}
@@ -614,7 +627,7 @@ function at(){return S.tabs.find(t=>t.id===S.active)||{type:'history'}}
 function renderBar(){
   const bar=$('tabBar');bar.innerHTML='';
   // roadmap tabs (fijas, al principio)
-  [[HOY_ID,'Hoy','rm-tab'],[Y27_ID,'2027','rm-tab'],[CS_ID,'Castillo','cs-tab']].forEach(([id,l,cl])=>{
+  [[HOY_ID,'Hoy','rm-tab'],[Y27_ID,'2027','rm-tab']].forEach(([id,l,cl])=>{
     const d=document.createElement('div');
     d.className='tab-item '+cl+(S.active===id?' active':'');
     d.textContent=l;
@@ -655,6 +668,12 @@ function renderBar(){
   sd.innerHTML='<span class="tab-sym">💰</span><span style="font-size:11px">Ahorro</span>';
   sd.addEventListener('click',()=>switchTab(SAV_ID));
   bar.appendChild(sd);
+  // algotrading tab (MT Monitor)
+  const ag=document.createElement('div');
+  ag.className='tab-item algo-tab'+(S.active===ALGO_ID?' active':'');
+  ag.innerHTML='<span class="tab-sym">📈</span><span style="font-size:11px">AlgoTrading</span>';
+  ag.addEventListener('click',()=>switchTab(ALGO_ID));
+  bar.appendChild(ag);
 }
 
 /* ═══ ASSET TAB CONTENT ═══ */
@@ -1908,10 +1927,25 @@ $('addT212').addEventListener('click',()=>addTab('t212'));
 $('addExt').addEventListener('click',()=>{const b=prompt('Nombre del broker externo:','Binance');if(b)addTab(b.trim().toLowerCase())});
 
 /* ═══ RENDER ═══ */
+function sizeAlgo(){
+  const w=$('algoWrap');if(w.hidden)return;
+  const top=w.getBoundingClientRect().top+window.scrollY;
+  w.style.height='calc(100vh - '+Math.max(60,Math.round(top))+'px - 8px)';
+}
+function renderAlgo(){
+  const f=$('algoFrame');
+  if(!f.getAttribute('src'))f.setAttribute('src',ALGO_URL);
+  sizeAlgo();
+}
+window.addEventListener('resize',sizeAlgo);
 function renderAll(){
+  if(S.active===CS_ID)S.active=HOY_ID;   // la pestaña Castillo ya no existe
   renderBar();
   const tab=at();
-  if(S.active===SAV_ID)renderSavings();
+  const isAlgo=S.active===ALGO_ID;
+  $('tabContent').hidden=isAlgo;$('algoWrap').hidden=!isAlgo;
+  if(isAlgo)renderAlgo();
+  else if(S.active===SAV_ID)renderSavings();
   else if(S.active===HOY_ID)renderHoy();
   else if(S.active===Y27_ID)render2027();
   else if(S.active===CS_ID)renderCastillo();
